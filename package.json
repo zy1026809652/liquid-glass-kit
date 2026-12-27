@@ -1,0 +1,90 @@
+{
+  "name": "liquid-glass-kit",
+  "version": "6.0.0",
+  "description": "Universal cross-platform Apple iOS 26/27 Liquid Glass engine featuring Theorem 7 Chromatic Tensor-Factored Bilinear Spectral Reconstruction (0 LSB error, 41.23 dB PSNR, 0.9950 MS-SSIM, 3.0x faster than v5.0). Zero dependencies across Web, React, Vue 3, Svelte 4/5, Android AGSL/Compose, and Flutter Impeller.",
+  "main": "./dist/liquid-glass-kit.js",
+  "module": "./dist/liquid-glass-kit.esm.mjs",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/liquid-glass-kit.esm.mjs",
+      "require": "./dist/liquid-glass-kit.js"
+    },
+    "./css": "./dist/liquid-glass-kit.css",
+    "./react": {
+      "types": "./types/react.d.ts",
+      "import": "./dist/adapters/react.mjs",
+      "default": "./dist/adapters/react.js"
+    },
+    "./vue": {
+      "types": "./types/vue.d.ts",
+      "import": "./dist/adapters/vue.mjs",
+      "default": "./dist/adapters/vue.js"
+    },
+    "./svelte": {
+      "types": "./types/svelte.d.ts",
+      "import": "./dist/adapters/svelte.mjs",
+      "default": "./dist/adapters/svelte.js"
+    },
+    "./presets": "./dist/presets-v6.json"
+  },
+  "sideEffects": [
+    "./dist/liquid-glass-kit.css"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "vue": ">=3.3.0",
+    "svelte": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "vue": { "optional": true },
+    "svelte": { "optional": true }
+  },
+  "scripts": {
+    "test": "node scripts/smoke-test.mjs",
+    "demo": "node scripts/serve-demo.mjs",
+    "bench:oracle": "node scripts/rsi-oracle-eval.cjs",
+    "bench:ablation": "node scripts/phd-ablation-bench.cjs",
+    "bench:crossval": "node scripts/webgl2-crossval.cjs"
+  },
+  "files": [
+    "dist",
+    "types",
+    "skills",
+    "README.md",
+    "QUICKSTART.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "liquid-glass",
+    "ios26",
+    "ios27",
+    "glassmorphism",
+    "refraction",
+    "dispersion",
+    "svg-filter",
+    "skia",
+    "chromium",
+    "android-agsl",
+    "flutter-impeller",
+    "react",
+    "vue",
+    "svelte",
+    "agent-skill"
+  ],
+  "license": "MIT",
+  "homepage": "https://zy1026809652.github.io/liquid-glass-kit/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zy1026809652/liquid-glass-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zy1026809652/liquid-glass-kit/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

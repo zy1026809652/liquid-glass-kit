@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>liquid-glass-kit v6.0.0 — Vanilla Starter</title>
+  <link rel="stylesheet" href="../dist/liquid-glass-kit.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 160vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.55), transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(168, 85, 247, 0.50), transparent 44%),
+        radial-gradient(circle at 50% 72%, rgba(251, 146, 60, 0.42), transparent 48%),
+        linear-gradient(160deg, #090d16 0%, #111827 50%, #0f172a 100%);
+    }
+    html[data-theme="light"] body {
+      color: #0f172a;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.40), transparent 45%),
+        radial-gradient(circle at 82% 28%, rgba(192, 132, 252, 0.35), transparent 45%),
+        radial-gradient(circle at 50% 72%, rgba(253, 186, 116, 0.45), transparent 48%),
+        linear-gradient(160deg, #eef2ff 0%, #f8fafc 55%, #e2e8f0 100%);
+    }
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    html[data-theme="light"] .grid-bg {
+      background-image:
+        linear-gradient(rgba(15,23,42,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.08) 1px, transparent 1px);
+    }
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 64px 24px 160px;
+      display: grid;
+      gap: 24px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .lgk-card { padding: 24px; }
+    .lgk-regular { padding: 20px 24px; border-radius: 24px; }
+    .lgk-lens { width: 140px; height: 140px; display: grid; place-items: center; font-size: 12px; opacity: 0.9; }
+    .lgk-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      padding: 8px 14px;
+    }
+    .dock-item {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    button.lgk-pill { cursor: pointer; font: inherit; font-weight: 600; }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    label { font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <h1 style="margin:0 0 8px;">liquid-glass-kit v6.0.0</h1>
+      <p style="margin:0;opacity:0.8;">Theorem 7 · Chromatic Tensor-Factored Bilinear Spectral Reconstruction · Zero Dependencies</p>
+    </header>
+
+    <div class="row">
+      <button class="lgk-pill" data-liquid-glass="pill" id="themeBtn">Toggle Theme</button>
+      <button class="lgk-pill" data-liquid-glass="clear">Clear Pill</button>
+      <button class="lgk-pill" data-liquid-glass="prism">Prism Pill</button>
+    </div>
+
+    <div class="lgk-regular" data-lg="regular">
+      <div class="controls">
+        <label>
+          Clarity
+          <input id="clarityRange" type="range" min="0" max="1" step="0.02" value="0.42" />
+          <span id="clarityVal">0.42</span>
+        </label>
+        <span id="statsBadge" style="font-size:12px;opacity:0.8;">Initializing&hellip;</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="lgk-card" data-liquid-glass="card" style="flex:1;min-width:240px;">
+        <h2 style="margin:0 0 6px;font-size:18px;">Adaptive Frosted Card</h2>
+        <p style="margin:0;font-size:14px;opacity:0.82;">Scroll to inspect continuous optical refraction, Cauchy dispersion, and specular rim highlights over the background grid.</p>
+      </div>
+      <div class="lgk-lens" data-liquid-glass="lens">Convex Lens</div>
+    </div>
+  </main>
+
+  <nav class="lgk-dock" data-liquid-glass="dock" aria-label="Liquid Glass Dock">
+    <a class="dock-item" href="../demo-v6-phd.html" style="text-decoration:none;">Lab</a>
+    <a class="dock-item" href="../thesis-v6.html" style="text-decoration:none;">Thesis</a>
+    <a class="dock-item" href="../QUICKSTART.md" style="text-decoration:none;">Docs</a>
+  </nav>
+
+  <script src="../dist/liquid-glass-kit.js"></script>
+  <script>
+    const themeBtn = document.getElementById('themeBtn');
+    const clarityRange = document.getElementById('clarityRange');
+    const clarityVal = document.getElementById('clarityVal');
+    const statsBadge = document.getElementById('statsBadge');
+
+    function updateStats() {
+      const s = window.LiquidGlassKit.getStats();
+      statsBadge.textContent = `v${s.version} · ${s.platform} · ${s.precision} · ${s.mountedCount} mounted`;
+    }
+
+    themeBtn.addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      window.LiquidGlassKit.setTheme(next);
+      updateStats();
+    });
+
+    clarityRange.addEventListener('input', () => {
+      const v = Number(clarityRange.value);
+      clarityVal.textContent = v.toFixed(2);
+      window.LiquidGlassKit.setClarity(v);
+    });
+
+    setTimeout(updateStats, 120);
+  </script>
+</body>
+</html>

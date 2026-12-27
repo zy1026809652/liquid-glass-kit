@@ -1,0 +1,27 @@
+{
+  "version": "6.0.0",
+  "theorem": "Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction (31-lambda Cauchy via feBlend multiply, 0 LSB error)",
+  "law": {
+    "appleSmoothing": 0.528665,
+    "rimLobeExponent": 6,
+    "rimOpposingArc": 0.45,
+    "rimDarkEdge": 0.22,
+    "rimContour": 0.30,
+    "rimWhiteShare": 0.75,
+    "rimStrengthDark": 0.37,
+    "rimStrengthLight": 0.95,
+    "shoulderShade": 0.019,
+    "darkTone": { "gamma": 0.80, "lift": 0.117647, "gain": 0.68, "curve": 0.36 },
+    "lightTone": { "gamma": 1.40, "lift": 0.501961, "gain": 0.55, "curve": 0.06 }
+  },
+  "presets": {
+    "pill":    { "profile": "ios26",  "ior": 1.54, "bezel": 15, "thickness": 1.15, "strength": 1.00, "depthEffect": 0.14, "dispersion": 0.044, "blur": 1.80, "saturate": 1.48, "toneStrength": 0.36, "precision": "tensor-bilinear" },
+    "clear":   { "profile": "ios26",  "ior": 1.56, "bezel": 17, "thickness": 1.22, "strength": 1.05, "depthEffect": 0.16, "dispersion": 0.048, "blur": 0.60, "saturate": 1.52, "toneStrength": 0.18, "precision": "tensor-bilinear" },
+    "prism":   { "profile": "prism",  "ior": 1.58, "bezel": 12, "thickness": 1.20, "strength": 1.05, "depthEffect": 0.08, "dispersion": 0.072, "blur": 0.40, "saturate": 1.56, "toneStrength": 0.14, "precision": "tensor-bilinear" },
+    "regular": { "profile": "ios26",  "ior": 1.50, "bezel": 16, "thickness": 1.05, "strength": 0.92, "depthEffect": 0.08, "dispersion": 0.032, "blur": 8.50, "saturate": 1.32, "toneStrength": 0.85, "precision": "tensor-bilinear" },
+    "dock":    { "profile": "ios26",  "ior": 1.53, "bezel": 20, "thickness": 1.18, "strength": 1.00, "depthEffect": 0.12, "dispersion": 0.038, "blur": 6.00, "saturate": 1.38, "toneStrength": 0.68, "precision": "8bit-ign" },
+    "bar":     { "profile": "ios26",  "ior": 1.48, "bezel": 14, "thickness": 0.95, "strength": 0.85, "depthEffect": 0.04, "dispersion": 0.026, "blur": 8.00, "saturate": 1.28, "toneStrength": 0.78, "precision": "tensor-bilinear" },
+    "lens":    { "profile": "convex", "ior": 1.56, "bezel": 24, "thickness": 1.18, "strength": 0.88, "depthEffect": 0.28, "magnify": 0.08, "dispersion": 0.036, "blur": 0.25, "saturate": 1.46, "toneStrength": 0.08, "precision": "tensor-bilinear" },
+    "card":    { "profile": "ios26",  "ior": 1.49, "bezel": 16, "thickness": 1.00, "strength": 0.88, "depthEffect": 0.04, "dispersion": 0.028, "blur": 9.50, "saturate": 1.28, "toneStrength": 0.82, "precision": "tensor-bilinear" }
+  }
+}

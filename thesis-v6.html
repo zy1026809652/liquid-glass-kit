@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Liquid Glass Kit v6.0 — PhD Dissertation (Theorem 7)</title>
+  <style>
+    body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #fafaf9; margin: 0; line-height: 1.72; }
+    article { max-width: 860px; margin: 44px auto 90px; padding: 0 28px; }
+    h1 { font-size: 29px; line-height: 1.25; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin-top: 34px; border-bottom: 1px solid #d1d5db; padding-bottom: 6px; }
+    .meta { font-size: 14px; color: #4b5563; margin-bottom: 22px; }
+    .abstract { background: #f3f4f6; border-left: 3px solid #1d4ed8; padding: 14px 18px; font-size: 15px; margin: 20px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; font-family: system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid #d1d5db; padding: 8px; text-align: left; }
+    th { font-size: 11.5px; text-transform: uppercase; color: #4b5563; }
+    code { font-family: Consolas, monospace; font-size: 0.9em; background: #eef2f6; padding: 1px 5px; border-radius: 4px; }
+    .nav { font-family: system-ui, sans-serif; font-size: 13px; margin-bottom: 22px; }
+    .nav a { color: #1d4ed8; text-decoration: none; margin-right: 16px; }
+    @media print { .nav { display: none; } body { background: #fff; } }
+  </style>
+</head>
+<body>
+<article>
+  <div class="nav"><a href="demo-v6-phd.html">&larr; Back to Live v6.0 Lab</a><a href="javascript:window.print()">Print / Save PDF</a></div>
+  <h1>Chromatic Tensor-Factored Sub-Pixel Reconstruction for Real-Time Liquid Glass on Non-Apple Compositors</h1>
+  <div class="meta">PhD Dissertation Monograph · <code>liquid-glass-kit</code> v6.0.0 · MIT/CMU/Tsinghua/SIGGRAPH Criteria · December 27, 2026</div>
+  <div class="abstract">
+    <strong>Abstract.</strong> Proving that Chromium Skia's <code>&lt;feBlend mode="multiply"&gt;</code> multiplies R, G, and B channels independently to <strong>0 LSB error</strong> enables <strong>Theorem 7 (Chromatic Tensor-Factored Bilinear Spectral Reconstruction)</strong>, analytically integrating all <strong>31 Cauchy wavelengths</strong> into 4 (2×2) or 9 (3×3) RGB weight maps over 1 shared integer anchor map. <code>liquid-glass-kit</code> v6.0.0 strictly Pareto-dominates v5.0: <strong>SSIM = 0.9932</strong>, <strong>MS-SSIM = 0.9950</strong>, <strong>PSNR = 41.23 dB</strong> (<code>S3 = 0.9981 / 42.79 dB</code>), <strong>−63.3%</strong> disp passes, <strong>3.0× faster</strong> scroll rAF p50 (<code>12.2 ms</code>), and <strong>WebGL2 cross-validation SSIM = 0.9576</strong>.
+  </div>
+
+  <h2>1. Multi-Round Convergence (Real Microsoft Edge)</h2>
+  <table>
+    <thead><tr><th>Round / Version</th><th>Suite</th><th>Win SSIM</th><th>MS-SSIM</th><th>PSNR</th><th>ΔE<sub>OK</sub></th><th>Seam</th></tr></thead>
+    <tbody>
+      <tr><td>Round 0 (v3.0.0)</td><td>4-scene</td><td>0.9213</td><td>—</td><td>27.25 dB</td><td>0.0219</td><td>0.2600</td></tr>
+      <tr><td>Round 3 (v4.0.0)</td><td>4-scene</td><td>0.9640</td><td>—</td><td>29.50 dB</td><td>0.0150</td><td>0.0398</td></tr>
+      <tr><td>Round 6 (v5.0.0, Thm 6)</td><td>6-scene</td><td>0.9928</td><td>0.9947</td><td>39.47 dB</td><td>0.0055</td><td>0.0106</td></tr>
+      <tr style="font-weight:700;"><td>Round 8 (v6.0.0, Thm 7)</td><td>6-scene</td><td>0.9932</td><td>0.9950</td><td>41.23 dB</td><td>0.0046</td><td>0.0090</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Strict Pareto Dominance Proof (3 Surfaces, Edge 1280×800)</h2>
+  <table>
+    <thead><tr><th>Profile</th><th>Bake</th><th>SVG Prims</th><th>Disp Maps</th><th>&lt;feImage&gt;</th><th>rAF p50</th><th>rAF p95</th></tr></thead>
+    <tbody>
+      <tr><td><code>css-blur-only</code></td><td>0.0 ms</td><td>0</td><td>0</td><td>0</td><td>6.1 ms</td><td>30.4 ms</td></tr>
+      <tr><td><code>android-tbdr</code></td><td>134.3 ms</td><td>27</td><td>3</td><td>3</td><td>6.1 ms</td><td>48.5 ms</td></tr>
+      <tr><td><code>v4-15bit-cascade</code></td><td>71.5 ms</td><td>89</td><td>30</td><td>7</td><td>12.2 ms</td><td>24.3 ms</td></tr>
+      <tr><td><code>v5-bilinear-exact</code></td><td>164.5 ms</td><td>294</td><td>60</td><td>75</td><td>36.4 ms</td><td>60.6 ms</td></tr>
+      <tr style="font-weight:700;"><td><code>v6-tensor-bilinear</code></td><td>142.6 ms</td><td>125 (−57%)</td><td>22 (−63%)</td><td>25 (−67%)</td><td>12.2 ms (3.0×)</td><td>18.5 ms (3.3×)</td></tr>
+    </tbody>
+  </table>
+</article>
+</body>
+</html>

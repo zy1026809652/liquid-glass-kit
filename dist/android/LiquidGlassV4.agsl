@@ -1,0 +1,218 @@
+// ============================================================================
+// LiquidGlassV4.agsl — Native Android 13+ (API 33+) Skia AGSL RuntimeShader
+// Optical Twin of liquid-glass-kit v4.0.0 (PhD Monograph Edition)
+//
+// Implements the EXACT converged v4.0 "LAW" parameters:
+//   - Theorem 4: Polar-Hermite Apple Continuous Corners (s = 0.528665) +
+//                Smooth Exponential Diagonal Normal Blend
+//   - Snell–Descartes Thick-Lens Inward Refraction + Cauchy 3-Tap Dispersion
+//   - Theorem 5: Continuous Tone-Coupled Optics (zero concentric dark-trench seam)
+//                with Apple Quadratic Luminance Tone Curve
+//   - WWDC25 4K-Calibrated cos^6(θ) Dual-Arc Specular Rim (0.37 dark / 0.95 light)
+//     + Opposing Iridescent Arc (0.45x) + Separate iOS 27 Dark Edge (0.22)
+//   - Whisper-Subtle SHADE = 0.019 Shoulder Shading + Touch-Response Glow
+// ============================================================================
+
+uniform shader content;
+uniform float2 uSize;
+uniform float  uCornerRadius;
+uniform float  uBezel;
+uniform float  uStrength;
+uniform float  uDispersion;
+uniform float  uSaturate;
+uniform float  uToneStrength;
+uniform float  uClarity;
+uniform float  uDark;          // 1.0 = dark theme, 0.0 = light theme
+uniform float2 uLightDir;      // normalized key light vector, default (-0.7071, -0.7071)
+uniform float2 uTouchPos;
+uniform float  uTouchActive;   // 0..1 spring-driven press energy
+
+const float APPLE_SMOOTHING = 0.528665;
+const float HALF_PI = 1.5707963;
+const float SHADE = 0.019;
+const float DARK_EDGE = 0.22;
+const float RIM_CONTOUR = 0.30;
+const float WHITE_SHARE = 0.75;
+
+float luma709(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+
+float quintic(float t) {
+    t = clamp(t, 0.0, 1.0);
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
+
+float2 cornerTransition(float s, float psi) {
+    if (s < 0.001) return float2(1.0, 0.0);
+    float pa = HALF_PI - 0.7853982 * s;
+    if (psi <= pa) return float2(1.0, 0.0);
+    float span = HALF_PI + atan(s) - pa;
+    float invSpan = 1.0 / span;
+    float root = sqrt(1.0 + s * s);
+    float m1 = s * root * span;
+    float s2 = s * s;
+    float k1 = s2 * (-0.76417 + s * (0.00658 + s * (1.63745 - 0.77474 * s)));
+    float k2 = s2 * (0.29963 + s * (-0.15395 + s * (0.60184 + 0.57503 * s)));
+    float u = clamp((psi - pa) * invSpan, 0.0, 1.0);
+    float u2 = u * u;
+    float v = 1.0 - u;
+    float rm1 = root - 1.0;
+    float hermite = 1.0 + u2 * ((3.0 - 2.0 * u) * rm1 + (u - 1.0) * m1);
+    float dHermite = u * (6.0 * v * rm1 + (3.0 * u - 2.0) * m1);
+    float bump = u2 * v * v;
+    float dBump = 2.0 * u * v * v - 2.0 * u2 * v;
+    return float2(hermite + k1 * bump + k2 * bump * u, (dHermite + k1 * dBump + k2 * (dBump * u + bump)) * invSpan);
+}
+
+float3 appleCornerSDF(float2 p, float2 halfSz, float r, float bezel) {
+    float2 sgn = float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+    float2 q = abs(p) - (halfSz - float2(r));
+    float edge = max(q.x, q.y) - r;
+    float isCirc = r >= min(halfSz.x, halfSz.y) * 0.96 ? 1.0 : 0.0;
+    float s = isCirc > 0.5 ? 0.0 : APPLE_SMOOTHING;
+    float span2 = dot(q, q);
+
+    if (r > 0.001 && span2 > 1e-6 && q.y >= -s * q.x && q.x >= -s * q.y) {
+        float span = sqrt(span2);
+        float2 u = q / span;
+        if (s < 0.001) {
+            return float3(max(span - r, edge), u * sgn);
+        }
+        float phi = atan(q.y, q.x);
+        bool useTop = phi > 0.7853982;
+        float2 tr = cornerTransition(s, useTop ? phi : HALF_PI - phi);
+        float rho = r * tr.x;
+        float k = (useTop ? tr.y : -tr.y) / tr.x;
+        float invS = inversesqrt(1.0 + k * k);
+        float2 n = float2(u.x + k * u.y, u.y - k * u.x) * invS * sgn;
+        return float3(max((span - rho) * invS, edge), n);
+    }
+    if (max(q.x, q.y) > 0.0) {
+        float2 n = (q.x > q.y ? float2(1.0, 0.0) : float2(0.0, 1.0)) * sgn;
+        return float3(edge, n);
+    }
+    float diff = abs(q.x - q.y);
+    float sc = max(bezel * 0.35, 1.0);
+    if (diff > 18.0 * sc) {
+        float2 n = (q.x > q.y ? float2(1.0, 0.0) : float2(0.0, 1.0)) * sgn;
+        return float3(edge, n);
+    }
+    float e = exp(-diff / sc);
+    float invL = inversesqrt(1.0 + e * e);
+    float2 n = (q.x > q.y ? float2(1.0, e) : float2(e, 1.0)) * (invL * sgn);
+    return float3(edge, n);
+}
+
+float simpsonRim(float d, float width) {
+    float e = 0.8;
+    if (d <= -e || d >= width + e) return 0.0;
+    float t0 = clamp((d + e) / 1.6, 0.0, 1.0);
+    float c0 = 1.0 - t0 * t0 * (3.0 - 2.0 * t0);
+    float t1 = clamp((d - width * 0.173 + e) / 1.6, 0.0, 1.0);
+    float c1 = 1.0 - t1 * t1 * (3.0 - 2.0 * t1);
+    float t2 = clamp((d - width * 0.5 + e) / 1.6, 0.0, 1.0);
+    float c2 = 1.0 - t2 * t2 * (3.0 - 2.0 * t2);
+    float t3 = clamp((d - width * 0.827 + e) / 1.6, 0.0, 1.0);
+    float c3 = 1.0 - t3 * t3 * (3.0 - 2.0 * t3);
+    return max((7.0 * (c1 + c3) + 16.0 * c2) / 30.0 - c0, 0.0);
+}
+
+float toneCurve(float x, float dark, float weight) {
+    float gamma = dark > 0.5 ? 0.80 : 1.40;
+    float lift  = dark > 0.5 ? 0.1176 : 0.5020;
+    float gain  = dark > 0.5 ? 0.68 : 0.55;
+    float curve = dark > 0.5 ? 0.36 : 0.06;
+    float L = pow(clamp(x, 0.0, 1.0), gamma);
+    float mapped = clamp(lift + L * (gain - curve * L), 0.0, 1.0);
+    return mix(x, mapped, weight);
+}
+
+float3 softClip(float3 c) {
+    float3 over = max(c - 0.86, float3(0.0));
+    return min(c, float3(0.86)) + over * 0.14 / (0.14 + over);
+}
+
+half4 main(float2 xy) {
+    float2 halfSz = uSize * 0.5;
+    float2 p = xy - halfSz;
+    float3 field = appleCornerSDF(p, halfSz, uCornerRadius, uBezel);
+    float d = field.x;
+    float2 n = field.yz;
+    float inside = -d;
+
+    float cov = 1.0 - smoothstep(-0.8, 0.8, d);
+    if (cov <= 0.001) {
+        half4 bg = content.eval(xy);
+        float dk = simpsonRim(d, 0.85) * DARK_EDGE * (1.0 - 0.35 * abs(dot(n, uLightDir)));
+        return half4(bg.rgb * half(1.0 - dk), bg.a);
+    }
+
+    // Inward thick-lens refraction profile (iOS 26 sagitta + quintic fade)
+    float maxShift = clamp(uBezel * 1.05 * uStrength, 6.0, min(64.0, min(uSize.x, uSize.y) * 0.58));
+    float mag = 0.0;
+    if (inside < uBezel) {
+        float t = clamp(inside / max(uBezel, 1.0), 0.0, 1.0);
+        float u = 1.0 - t;
+        float b = 1.0 - sqrt(max(0.0, 1.0 - u * u));
+        float fade = t > 0.80 ? (1.0 - t) / 0.20 : 1.0;
+        mag = b * quintic(fade);
+    }
+    float2 disp = -n * (mag * maxShift);
+
+    // Theorem 2: CIE-derived 3-tap spectral quadrature (exact energy conservation)
+    float dispK = uDispersion * 1.15;
+    float3 cHi = float3(content.eval(xy + disp * (1.0 + dispK)).rgb);
+    float3 cMd = float3(content.eval(xy + disp).rgb);
+    float3 cLo = float3(content.eval(xy + disp * (1.0 - dispK)).rgb);
+    float3 rgb = float3(
+        cHi.r * 0.78 + cMd.r * 0.22,
+        cHi.g * 0.14 + cMd.g * 0.72 + cLo.g * 0.14,
+        cMd.b * 0.18 + cLo.b * 0.82
+    );
+
+    // Theorem 5: Uniform Apple quadratic tone curve + vibrancy saturation
+    float toneW = clamp(uToneStrength * mix(0.08, 1.15, uClarity), 0.0, 1.0);
+    if (toneW > 0.02) {
+        rgb = float3(
+            toneCurve(rgb.r, uDark, toneW),
+            toneCurve(rgb.g, uDark, toneW),
+            toneCurve(rgb.b, uDark, toneW)
+        );
+    }
+    float satVal = clamp(uSaturate * mix(1.08, 0.94, uClarity), 0.9, 2.0);
+    float lum = luma709(rgb);
+    rgb = clamp(float3(lum) + (rgb - float3(lum)) * satVal, 0.0, 1.0);
+
+    // Ambient-modulated cos^6 dual-arc rim + iOS 27 dark edge
+    float3 bgOrig = float3(content.eval(xy).rgb);
+    float facing = dot(n, uLightDir);
+    float front = facing > 0.0 ? pow(facing, 6.0) : 0.0;
+    float back  = facing < 0.0 ? pow(-facing, 6.0) : 0.0;
+    float lobe  = front + 0.45 * back;
+    float rimStr = mix(0.37, 0.95, smoothstep(0.15, 0.45, luma709(bgOrig)));
+
+    float shade = SHADE * max(facing, 0.0) * smoothstep(0.0, 5.0, max(inside, 0.0)) * (1.0 - smoothstep(5.0, 16.0, max(inside, 0.0)));
+    rgb *= 1.0 - shade;
+
+    float rimCov = simpsonRim(inside, 1.05);
+    float rimA = clamp(rimStr * (RIM_CONTOUR + (1.0 - RIM_CONTOUR) * lobe) * rimCov, 0.0, 1.0);
+    float3 rimCol = float3(
+        mix(bgOrig.r, 1.0, WHITE_SHARE + (back > 0.05 ? 0.08 * back : 0.0)),
+        mix(bgOrig.g, 1.0, WHITE_SHARE),
+        mix(bgOrig.b, 1.0, WHITE_SHARE - (back > 0.05 ? 0.08 * back : 0.0))
+    );
+    rgb = mix(rgb, rimCol, rimA);
+
+    float dkEdge = simpsonRim(d, 0.85) * DARK_EDGE * (1.0 - 0.35 * abs(facing));
+    rgb *= 1.0 - dkEdge;
+
+    // Subtle touch-response internal glow
+    if (uTouchActive > 0.004) {
+        float distT = length(xy - uTouchPos);
+        float glow = uTouchActive * 0.22 * exp(-distT * distT / max(min(uSize.x, uSize.y) * 32.0, 1.0));
+        rgb = mix(rgb, clamp(bgOrig * 1.45 + float3(0.08), 0.0, 1.0), glow);
+    }
+
+    rgb = softClip(rgb);
+    float3 finalRgb = mix(bgOrig, clamp(rgb, 0.0, 1.0), cov);
+    return half4(half3(finalRgb), 1.0);
+}
