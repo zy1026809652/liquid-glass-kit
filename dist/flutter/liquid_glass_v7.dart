@@ -1,5 +1,5 @@
-/// liquid_glass_v7.dart — Flutter 3.24+ Impeller LIVE Backdrop Shader Widget (v7.0.0)
-/// Synced 1:1 to liquid-glass-kit v7.0.0 LAW (Theorem 8 Monotonic Tone + Monet HCT + 12 Presets).
+/// liquid_glass_v7.dart — Flutter 3.24+ Impeller LIVE Backdrop Shader Widget (v7.1.0)
+/// Synced 1:1 to liquid-glass-kit v7.1.0 (Monotonic Tone + Static Monet Tints + Presets).
 /// Checks ui.ImageFilter.isShaderFilterSupported and falls back cleanly on Web/Skia.
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';

@@ -24,10 +24,10 @@ function fail(msg) {
 async function run() {
   // 1. CJS / SSR safety check
   const cjs = require(path.join(ROOT, 'dist', 'liquid-glass-kit.js'));
-  assert.equal(cjs.version, '7.0.0', 'CJS version must be 7.0.0');
+  assert.equal(cjs.version, '7.1.0', 'CJS version must be 7.1.0');
   const stats = cjs.getStats();
   assert.equal(stats.supported, false, 'SSR getStats().supported must be false without DOM');
-  assert.equal(stats.version, '7.0.0', 'SSR getStats().version must be 7.0.0');
+  assert.equal(stats.version, '7.1.0', 'SSR getStats().version must be 7.1.0');
   for (const p of EXPECTED_PRESETS) {
     assert.ok(cjs.PRESETS[p], `Missing preset in CJS: ${p}`);
   }
@@ -44,8 +44,8 @@ async function run() {
   // 2. ESM import & 100% export parity check
   const esmUrl = pathToFileURL(path.join(ROOT, 'dist', 'liquid-glass-kit.esm.mjs')).href;
   const esm = await import(esmUrl);
-  assert.equal(esm.default.version, '7.0.0', 'ESM default version must be 7.0.0');
-  assert.equal(esm.version, '7.0.0', 'ESM named version must be 7.0.0');
+  assert.equal(esm.default.version, '7.1.0', 'ESM default version must be 7.1.0');
+  assert.equal(esm.version, '7.1.0', 'ESM named version must be 7.1.0');
   for (const key of Object.keys(cjs)) {
     assert.ok(key in esm, `ESM missing named export: ${key}`);
   }
@@ -59,7 +59,7 @@ async function run() {
 
   // 3. package.json exports & files exist on disk
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '7.0.0', 'package.json version must be 7.0.0');
+  assert.equal(pkg.version, '7.1.0', 'package.json version must be 7.1.0');
   for (const [subpath, target] of Object.entries(pkg.exports)) {
     const targets = typeof target === 'string' ? [target] : Object.values(target);
     for (const t of targets) {
@@ -71,7 +71,7 @@ async function run() {
 
   // 4. presets-v7.json validation
   const presetsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'presets-v7.json'), 'utf8'));
-  assert.equal(presetsJson.version, '7.0.0', 'presets-v7.json version must be 7.0.0');
+  assert.equal(presetsJson.version, '7.1.0', 'presets-v7.json version must be 7.1.0');
   for (const p of EXPECTED_PRESETS) {
     assert.ok(presetsJson.presets[p], `Missing preset in presets-v7.json: ${p}`);
   }
@@ -114,7 +114,7 @@ async function run() {
     fail('Private/local path leaks found:\n  ' + leaks.join('\n  '));
   }
   console.log('PASS: Zero private/local path leak scan');
-  console.log('\nALL SMOKE TESTS PASSED (liquid-glass-kit v7.0.0)');
+  console.log('\nALL SMOKE TESTS PASSED (liquid-glass-kit v7.1.0)');
 }
 
 run().catch((err) => fail(err.stack || String(err)));

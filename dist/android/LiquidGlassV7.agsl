@@ -1,5 +1,5 @@
 // LiquidGlassV7.agsl — Native Android 13+ (API 33+) Skia AGSL RuntimeShader
-// Synced 1:1 to liquid-glass-kit v7.0.0 LAW (Theorem 8 C^2 Strictly Monotonic Tone + Monet HCT).
+// Synced 1:1 to liquid-glass-kit v7.1.0 (C^2 Strictly Monotonic Tone + Static Monet Tints).
 uniform shader content;
 uniform float2 resolution;
 uniform float cornerRadius;
@@ -68,7 +68,7 @@ float3 sdAppleRect(float2 p, float2 hw, float r, float bzl) {
     return float3(edge, (q.x > q.y ? 1.0 : e) * invL * sg.x, (q.x > q.y ? e : 1.0) * invL * sg.y);
 }
 
-// Theorem 8: Strictly Monotonic C^2-Matched Rational-Tail Tone Operator
+// Strictly Monotonic C^2-Matched Rational-Tail Tone Operator
 float evalMonotonicTone(float x, float dark, float toneW) {
     float gamma = mix(1.40, 0.80, dark);
     float lift  = mix(128.0 / 255.0, 30.0 / 255.0, dark);

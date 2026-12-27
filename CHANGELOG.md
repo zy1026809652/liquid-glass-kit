@@ -2,20 +2,28 @@
 
 All notable changes to `liquid-glass-kit` are documented in this file.
 
+## [7.1.0] - 2026-12-27
+
+### Added
+- **Consumer-Facing Apple HIG Interactive Showcase (`index.html`)**: Clean, zero-jargon showcase with 6 bespoke photographic artworks (`assets/`), draggable optical magnifying loupe, 3-style glass switcher (`Clear / Regular / Prism`), momentum-projected PiP music player, clarity slider, collapsible glass notification stack, live WebGL2 liquid droplet fusion canvas, split bright/dark auto-legibility demo, and non-nested iOS 26 floating dock.
+- **True Largest-Remainder Method (`quantizeLargestRemainder` & `quantizePartitionRGB`)**: Replaced `Math.round` single-tap error dumping with Hamilton/Hare-Niemeyer apportionment, strictly enforcing $\sum_t \widehat{W}_t^{(c)} \equiv 255$ and $|\widehat{W}_t^{(c)}/255 - W_t^{(c)}| < 1/255$ (`0 / 10,004` violations).
+- **Exact Analytical Closed-Form Spring (`createSpring`)**: Replaced 4-substep semi-implicit Euler (which diverged under extreme stiffness/overdamping) with exact closed-form damped harmonic oscillator solutions across underdamped, critically damped, and overdamped regimes (`2.842e-14` time-step invariance error, `dt <= 0` strict no-op, `maxDt = Infinity` default, `Number.isFinite` sanitization).
+- **Unthrottled Statistical Benchmark (`scripts/statistical-bench.cjs`)**: Disabled VSync (`--disable-frame-rate-limit --disable-gpu-vsync`), upgraded to 24-card textured & typographic DOM feed, randomized trial order, 15 warmup frames, and true overlapping Moving-Block Bootstrap (`step = 1`, 1,000 resamples). `v7-tensor-compact` achieves `5.8 ms` pooled P50 (`95% CI [5.6, 6.2]`, **4.74×** faster than `v5`, **2.04×** faster than `v6`).
+- **Official Apple Newsroom WWDC25 iOS 26 Comparison Scripts (`scripts/fetch-ios26-refs.mjs`, `scripts/ios26-real-compare.cjs`)** & **External Device Ground-Truth Evaluator (`scripts/external-ground-truth-eval.cjs`)** with strict PNG header / Display P3 `iCCP`/`cICP` checks and 11×11 Gaussian SSIM.
+- **Rigorous Technical Report & Separate PhD Proposal**: Replaced exaggerated legacy dissertation/thesis files with honest [`docs/technical-report-v8.md`](./docs/technical-report-v8.md), printable [`technical-report.html`](./technical-report.html), and separate 3–5 year [`docs/phd-research-proposal.md`](./docs/phd-research-proposal.md).
+
+### Fixed
+- **Independent WebGL2 Cross-Validation (`scripts/webgl2-crossval.cjs`)**: Fixed 32-step vs 256-step convex lens singularity sampling mismatch, aligned `evalMonotonicTone` + clarity-scaled saturation, fixed `if (inside < -0.8)` outer rim AA clip bug, upgraded to 11×11 Gaussian SSIM, and removed hardcoded tautology checks. Cross-engine agreement jumped from `0.9576 / 24.03 dB` to **`0.9989 / 43.44 dB`** (`bevel = 40.14 dB`, `rimBoundary = 35.79 dB`).
+- Purged all stale `Theorem 1–12`, `HCT`, and `wo_theorem*` naming across `dist/` and `scripts/`.
+
 ## [7.0.0] - 2026-12-27
 
 ### Added
-- **Theorem 8 (`evalMonotonicTone`)**: $C^2$-matched rational-tail strictly monotonic tone operator (`L0 = 0.85, kappa = 5.2941`), eliminating v6.0's 2 dark highlight-rollover inversions (`0 / 40,008` inversions, analytical inverse error `4.663e-15`).
-- **Theorem 9 (`tensor-compact`, new default)**: Frequency-domain Fourier blur cutoff (`effBlur >= 3.8 px` switches frosted surfaces to exact 1:1 1-pass IGN without `mapBlur` or frosted TIR) + active-tap sparse stencil pruning. **0.0000 SSIM loss** (`0.9957`, `43.26 dB`) with **2.9× faster** scroll `rAF p50` (`6.2 ms` vs `18.1 ms`, matching raw CSS blur `6.1 ms`!).
-- **Theorem 10 (`liquid-glass-kit/gpu`, `sminCubic`, `sminCubicGrad`, `mountContainer`)**: Analytical $C^2$ cubic-polynomial smooth-min SDF liquid fusion (Apple `GlassEffectContainer` Metaball morphing, normal error `7.15e-11`) + live WebGL2 GPU renderer.
-- **Theorem 11 (`ensureWCAGContrast`, `MONET_PALETTES`, `setMonetPalette`, `setMonetSeed`, `createSpring`)**: Real-time WCAG 2.2 contrast gatekeeper (`0 / 1,010` failures, `CR >= 4.50:1`), 6 Monet perceptual palettes, and zero-jump interruptible Apple WWDC18 spring solver.
-- **Theorem 12 (4-Tier Hardware & Browser Auto-Dispatcher)**: Auto-detects `windows-edge` / `windows-chrome` / low-power Intel HD/UHD iGPUs (`windows-low-power`, `6.1 ms` p50) / `android-tbdr` (`0.9924`, `6.1 ms` p50).
-- **21 Built-In Presets**: Added 13 Apple iOS 26/27 scene & HIG presets (`navbar`, `tabdock`, `tile`, `music`, `notification`, `sheet`, `toggle`, `slider`, `segmented`, `search`, `popover`, `fab`, `loupe`) while keeping 100% backward compatibility with all 8 v6.0 presets.
-- **Expanded Ecosystem**: Native Web Component (`liquid-glass-kit/web-component`), Tailwind CSS Plugin (`liquid-glass-kit/tailwind`), Flutter Impeller v7 (`dist/flutter/liquid_glass_v7.{frag,dart}`), Android AGSL v7 (`dist/android/LiquidGlassV7.{agsl,kt}`), interactive v7.0 PhD Lab (`demo-v7-phd.html`), and Chinese PhD Dissertation (`docs/dissertation-v7.md`, 32 references).
+- Monotonic $C^2$ rational-tail tone operator (`evalMonotonicTone`), frequency-domain scattering cutoff (`tensor-compact`), WebGL2 $C^2$ cubic smooth-min liquid fusion (`liquid-glass-kit/gpu`), WCAG 2.2 contrast gatekeeper (`ensureWCAGContrast`), 6 static Monet-inspired palettes, 21 built-in presets, Web Component & Tailwind CSS adapters, Flutter Impeller v7 & Android AGSL v7 shaders.
 
 ### Fixed
-- Physical planar-bezel normal alignment (`depthEffect: 0` on flat bezels, keeping `depthEffect: 0.28` on convex lenses): lifted `S1 dark_vibrant_pill` from `0.9854 / 32.66 dB` to **`0.9974 / 42.67 dB` (+10.01 dB)** and `S4 android_tbdr_pill` from `0.9897` to **`0.9924`**.
+- Planar-bezel normal alignment (`depthEffect: 0` on flat bezels, `0.28` on convex lenses): lifted `S1` from `0.9854 / 32.66 dB` to `0.9974 / 42.67 dB` (+10.01 dB) and `S4` from `0.9897` to `0.9924`.
 
 ## [6.0.0] - 2026-12-27
 
-- Introduced Theorem 7 (`tensor-bilinear`), 6-stack adapters, portable benchmarks, and reusable Agent Skill (`Win SSIM 0.9932`, `PSNR 41.23 dB`).
+- Introduced Finite-Stencil Chromatic Tensor-Factored Bilinear Spectral Reconstruction (`tensor-bilinear`), 6-stack adapters, portable benchmarks, and reusable Agent Skill.

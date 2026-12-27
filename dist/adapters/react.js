@@ -1,6 +1,6 @@
 'use client';
 /**
- * liquid-glass-kit v6.0.0 — Zero-Dependency React / Next.js Adapter
+ * liquid-glass-kit v7.1.0 — Zero-Dependency React / Next.js Adapter
  * Compatible with React 18 & 19 (client components).
  *
  * Usage:
@@ -26,6 +26,15 @@ export function useLiquidGlass(options = {}) {
   return ref;
 }
 
+const PRESET_CLASSES = {
+  pill: 'lgk-pill', clear: 'lgk-clear', prism: 'lgk-pill', regular: 'lgk-regular',
+  dock: 'lgk-dock', bar: 'lgk-regular', lens: 'lgk-lens', card: 'lgk-card',
+  navbar: 'lgk-navbar', tabdock: 'lgk-tabdock', tile: 'lgk-tile', music: 'lgk-music',
+  notification: 'lgk-notification', sheet: 'lgk-sheet', toggle: 'lgk-toggle',
+  slider: 'lgk-slider', segmented: 'lgk-segmented', search: 'lgk-search',
+  popover: 'lgk-popover', fab: 'lgk-fab', loupe: 'lgk-lens'
+};
+
 export function LiquidGlass({
   as: Tag = 'div',
   preset = 'pill',
@@ -35,13 +44,7 @@ export function LiquidGlass({
   ...rest
 }) {
   const ref = useLiquidGlass({ preset, ...options });
-  const presetCls =
-    preset === 'lens' ? 'lgk-lens' :
-    preset === 'regular' ? 'lgk-regular' :
-    preset === 'clear' ? 'lgk-clear' :
-    preset === 'dock' ? 'lgk-dock' :
-    preset === 'card' ? 'lgk-card' :
-    'lgk-pill';
+  const presetCls = PRESET_CLASSES[preset] || 'lgk-pill';
   const merged = className ? `${presetCls} ${className}` : presetCls;
   return React.createElement(Tag, { ref, className: merged, ...rest }, children);
 }

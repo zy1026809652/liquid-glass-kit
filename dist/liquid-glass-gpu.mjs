@@ -1,7 +1,7 @@
 /*!
- * liquid-glass-gpu.mjs v7.0.0 — Zero-Dependency WebGL2 Liquid Fusion & Hero Lens Renderer
- * Implements Theorem 8 (C^2 Strictly Monotonic Tone Curve), Theorem 10 (Inigo Quilez C^2
- * Cubic-Polynomial Smooth-Min SDF Metaball Morphing for Apple GlassEffectContainer),
+ * liquid-glass-gpu.mjs v7.1.0 — Zero-Dependency WebGL2 Liquid Fusion & Hero Lens Renderer
+ * Implements C^2 Strictly Monotonic Tone Curve, Inigo Quilez C^2 Cubic-Polynomial
+ * Smooth-Min SDF Metaball Morphing for Apple GlassEffectContainer,
  * Polar-Hermite Apple Continuous Corners (s = 0.528665), and 31-lambda Cauchy Dispersion.
  * MIT License.
  */
@@ -89,7 +89,7 @@ vec3 sdAppleRect(vec2 p, vec2 c, vec2 b, float r, float bezel) {
   return vec3(edge, (q.x > q.y ? 1.0 : e) * invL * sg.x, (q.x > q.y ? e : 1.0) * invL * sg.y);
 }
 
-// Theorem 10: Analytical C^2 Cubic-Polynomial Smooth-Min with Exact Unit Gradient
+// Quilez Analytical C^2 Cubic-Polynomial Smooth-Min with Exact Unit Gradient
 vec3 sminCubicGrad(vec3 a, vec3 b, float k) {
   if (k <= 1e-4) return a.x < b.x ? a : b;
   float h = max(k - abs(a.x - b.x), 0.0) / k;
@@ -99,7 +99,7 @@ vec3 sminCubicGrad(vec3 a, vec3 b, float k) {
   return vec3(d, n);
 }
 
-// Theorem 8: Strictly Monotonic C^2-Matched Rational-Tail Tone Operator
+// Strictly Monotonic C^2-Matched Rational-Tail Tone Operator
 float evalMonotonicTone(float x, float dark, float toneW) {
   float gamma = mix(1.40, 0.80, dark);
   float lift  = mix(128.0 / 255.0, 30.0 / 255.0, dark);

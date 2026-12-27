@@ -1,7 +1,7 @@
 {
   "name": "liquid-glass-kit",
-  "version": "7.0.0",
-  "description": "Universal cross-platform Apple iOS 26/27 Pure Liquid Glass v7.0.0 engine featuring Theorems 7-12 (0 LSB Chromatic Tensor Reconstruction, C^2 Strictly Monotonic Tone Mapping, Fourier Blur Cutoff 2.9x speedup, C^2 Cubic-Smin Metaball Fusion, Monet HCT & WCAG 2.2 Gatekeeper). Zero dependencies across Vanilla Web, React, Vue 3, Svelte 4/5, Web Components, Tailwind CSS, WebGL2 GPU, Android AGSL/Compose, and Flutter Impeller.",
+  "version": "7.1.0",
+  "description": "Zero-dependency cross-platform physical refractive Liquid Glass engine for Windows Chromium (Skia SVG), WebGL2 GPU, Android AGSL, and Flutter Impeller. Features Finite-Stencil Chromatic Tensor Spectral Reconstruction, Frequency-Domain Scattering Cutoff, C^2 Monotonic Tone Correction, Quilez C^2 Liquid Fusion, and WCAG 2.2 Contrast Gatekeeping.",
   "main": "./dist/liquid-glass-kit.js",
   "module": "./dist/liquid-glass-kit.esm.mjs",
   "types": "./types/index.d.ts",
@@ -63,7 +63,10 @@
     "bench:oracle": "node scripts/rsi-oracle-eval.cjs",
     "bench:ablation": "node scripts/phd-ablation-bench.cjs",
     "bench:crossval": "node scripts/webgl2-crossval.cjs",
-    "bench:theorems": "node scripts/verify-v7-theorems.mjs"
+    "bench:theorems": "node scripts/verify-v7-theorems.mjs",
+    "bench:stats": "node scripts/statistical-bench.cjs",
+    "bench:external": "node scripts/external-ground-truth-eval.cjs",
+    "bench:ios26": "node scripts/ios26-real-compare.cjs"
   },
   "files": [
     "dist",

@@ -1,30 +1,1613 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN" data-theme="light">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>liquid-glass-kit v7.0.0 — Universal Pure Liquid Glass</title>
-  <meta http-equiv="refresh" content="0; url=./demo-v7-phd.html" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Liquid Glass — 液态玻璃交互体验</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='32%25' cy='28%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='45%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%230071e3'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <meta name="description" content="感受真实光影折射、色散、液态融合与自然弹簧手感的液态玻璃界面体验。">
+  <link rel="stylesheet" href="./dist/liquid-glass-kit.css">
   <style>
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b1120; color: #f8fafc;
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-soft: #eef1f5;
+      --ink: #111317;
+      --ink-secondary: #5a6270;
+      --hairline: rgba(15, 23, 42, 0.08);
+      --accent: var(--lgk-monet-accent, #0071e3);
+      --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --shadow-card: 0 20px 50px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 18px 46px rgba(15, 23, 42, 0.18), 0 2px 10px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
     }
-    main { text-align: center; padding: 32px; }
-    a { color: #7dd3fc; margin: 0 10px; }
+
+    html[data-theme="dark"] {
+      --bg: #07090d;
+      --surface: #12151c;
+      --surface-soft: #1a1f2a;
+      --ink: #f5f7fa;
+      --ink-secondary: #98a2b3;
+      --hairline: rgba(255, 255, 255, 0.10);
+      --accent: var(--lgk-monet-accent, #2997ff);
+      --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+      --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 22px 54px rgba(0, 0, 0, 0.52);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      scroll-behavior: smooth;
+      font: 100%/1.6 var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 280ms ease, color 280ms ease;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 132px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    img { display: block; max-width: 100%; user-select: none; -webkit-user-drag: none; }
+    button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* ---------------- Top Floating Apple HIG Navigation Bar ---------------- */
+    .top-nav-wrap {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 0; right: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .top-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--lgk-tint-light-regular, rgba(255, 255, 255, 0.42));
+      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      max-width: 100%;
+      transition: background-color 260ms ease;
+    }
+
+    html[data-theme="dark"] .top-nav {
+      background: var(--lgk-tint-dark-regular, rgba(22, 26, 36, 0.46));
+      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      padding-right: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, color-mix(in srgb, var(--accent) 55%, #ffffff) 44%, var(--accent) 100%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 2px 10px color-mix(in srgb, var(--accent) 50%, transparent);
+      transition: background 260ms ease, box-shadow 260ms ease;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-link {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms ease, transform 100ms ease;
+    }
+
+    .nav-link:hover { background: rgba(128, 128, 128, 0.14); }
+    .nav-link:active { transform: scale(0.96); }
+    .nav-link.is-active { background: rgba(128, 128, 128, 0.18); font-weight: 600; }
+
+    .icon-pill-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: rgba(128, 128, 128, 0.12);
+      color: var(--ink);
+      transition: background-color 160ms ease, transform 100ms ease;
+      flex: 0 0 auto;
+    }
+    .icon-pill-btn:hover { background: rgba(128, 128, 128, 0.22); }
+    .icon-pill-btn:active { transform: scale(0.92); }
+
+    /* ---------------- Section Rhythm ---------------- */
+    .wrap {
+      width: min(1140px, 100% - 36px);
+      margin: 0 auto;
+    }
+
+    section {
+      padding: 76px 0 12px;
+    }
+
+    .section-head {
+      max-width: 620px;
+      margin: 0 auto 34px;
+      text-align: center;
+    }
+
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.6vw, 40px);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: clamp(15px, 1.5vw, 17px);
+      color: var(--ink-secondary);
+      line-height: 1.58;
+    }
+
+    /* ---------------- 1. Full-Bleed Photography Hero + Interactive Loupe ---------------- */
+    .hero {
+      padding: 0;
+      position: relative;
+      min-height: min(92vh, 840px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      background: #0c1f33;
+    }
+
+    .hero-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 20, 34, 0.16) 0%,
+        rgba(8, 20, 34, 0.04) 42%,
+        rgba(8, 20, 34, 0.56) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 3;
+      width: min(1040px, 100% - 36px);
+      padding: 120px 0 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .hero-title {
+      margin: 0 0 14px;
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-shadow: 0 8px 32px rgba(6, 18, 34, 0.36);
+    }
+
+    .hero-sub {
+      margin: 0 0 28px;
+      max-width: 540px;
+      font-size: clamp(16px, 2vw, 20px);
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 2px 14px rgba(6, 18, 34, 0.35);
+    }
+
+    .hero-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .hero-cta {
+      padding: 13px 26px;
+      border-radius: var(--radius-pill);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(6, 18, 34, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 100ms ease, background-color 180ms ease;
+    }
+    .hero-cta:hover { background: rgba(255, 255, 255, 0.28); }
+    .hero-cta:active { transform: scale(0.96); }
+
+    /* Draggable Optical Magnifying Loupe on Hero */
+    .hero-loupe {
+      position: absolute;
+      left: 50%;
+      top: 36%;
+      width: 176px;
+      height: 176px;
+      margin-left: -88px;
+      margin-top: -88px;
+      border-radius: 50%;
+      z-index: 6;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 18px;
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: 0 24px 60px rgba(4, 16, 30, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+      user-select: none;
+      will-change: transform;
+    }
+    .hero-loupe:active { cursor: grabbing; }
+
+    .loupe-hint {
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(12, 20, 32, 0.48);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    /* ---------------- 2. Photography Gallery + 3-Style Switch ---------------- */
+    .seg-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      gap: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      border: 1px solid var(--hairline);
+    }
+
+    .seg-btn {
+      padding: 8px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 180ms ease, color 180ms ease, transform 100ms ease, box-shadow 180ms ease;
+    }
+    .seg-btn:active { transform: scale(0.96); }
+    .seg-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.10);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .photo-card {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      background: #141922;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-card:hover img { transform: scale(1.025); }
+
+    .photo-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .photo-badge.on-light {
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .photo-overlay-bar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      padding: 14px 18px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #ffffff;
+      background: rgba(18, 22, 30, 0.24);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .photo-overlay-bar.on-light {
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.34);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .photo-caption-title { font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+    .photo-caption-sub { font-size: 13px; opacity: 0.84; margin-top: 2px; }
+
+    .photo-heart {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 17px;
+      flex: 0 0 auto;
+      transition: transform 140ms ease, background-color 160ms ease;
+    }
+    .photo-heart:active { transform: scale(0.86); }
+    .photo-heart.is-liked { background: rgba(255, 59, 48, 0.85); color: #ffffff; }
+
+    /* ---------------- 3. Hands-On Playground (PiP Music + Clarity + Notifications) ---------------- */
+    .play-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .stage-card {
+      position: relative;
+      min-height: 450px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      background: #0d1624;
+    }
+
+    .stage-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .stage-hint {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 2;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 14, 24, 0.45);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    /* Draggable PiP Music Glass Player */
+    .pip-music {
+      position: absolute;
+      top: 0; left: 0;
+      width: 276px;
+      padding: 14px;
+      border-radius: 26px;
+      z-index: 5;
+      color: #ffffff;
+      background: var(--lgk-tint-dark, rgba(20, 26, 38, 0.28));
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: background-color 260ms ease;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      will-change: transform;
+    }
+    .pip-music:active { cursor: grabbing; }
+
+    .music-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .album-art {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+      flex: 0 0 auto;
+    }
+
+    .music-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .music-artist { font-size: 12.5px; color: rgba(255, 255, 255, 0.78); margin-top: 3px; }
+
+    .music-progress {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .music-progress-fill {
+      width: 38%;
+      height: 100%;
+      border-radius: 99px;
+      background: #ffffff;
+      transition: width 350ms linear;
+    }
+
+    .music-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    .music-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: #ffffff;
+      font-size: 16px;
+      transition: background-color 150ms ease, transform 100ms ease;
+    }
+    .music-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .music-btn:active { transform: scale(0.90); }
+    .music-btn.play {
+      width: 44px; height: 44px;
+      background: rgba(255, 255, 255, 0.24);
+      font-size: 17px;
+    }
+
+    /* Right Panel: Clarity Slider + Notification Stack over Botanical Photo */
+    .control-stage {
+      position: relative;
+      min-height: 450px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .clarity-box {
+      position: relative;
+      z-index: 3;
+      padding: 16px 18px;
+      border-radius: 22px;
+      color: #ffffff;
+      background: var(--lgk-tint-dark-regular, rgba(12, 24, 18, 0.26));
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+      transition: background-color 260ms ease;
+    }
+
+    .clarity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .clarity-slider {
+      width: 100%;
+      appearance: none;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.30);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .clarity-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 120ms ease;
+    }
+    .clarity-slider::-webkit-slider-thumb:active { transform: scale(1.12); }
+
+    .notif-stack {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notif-item {
+      padding: 13px 16px;
+      border-radius: 20px;
+      color: #ffffff;
+      background: var(--lgk-tint-dark-regular, rgba(14, 24, 18, 0.28));
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+    }
+    .notif-item:active { transform: scale(0.98); }
+
+    .notif-stack.is-collapsed .notif-item:nth-child(2) {
+      transform: translateY(-48px) scale(0.95);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+    .notif-stack.is-collapsed .notif-item:nth-child(3) {
+      transform: translateY(-96px) scale(0.90);
+      opacity: 0.44;
+      pointer-events: none;
+    }
+    .notif-stack.is-collapsed .notif-item:nth-child(2) > *,
+    .notif-stack.is-collapsed .notif-item:nth-child(3) > * {
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .notif-item > * { transition: opacity 260ms ease; }
+    .sf-ico { width: 19px; height: 19px; display: block; flex: 0 0 auto; }
+
+    .notif-ico {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      background: rgba(255, 255, 255, 0.20);
+      flex: 0 0 auto;
+    }
+    .notif-title { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .notif-body { font-size: 12.5px; opacity: 0.86; margin-top: 2px; }
+
+    /* ---------------- 4. Live Liquid Fusion Interactive Canvas ---------------- */
+    .fusion-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 360px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      background: #0c1220;
+      touch-action: none;
+      cursor: grab;
+    }
+    .fusion-shell:active { cursor: grabbing; }
+
+    .fusion-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .fusion-bar {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .fusion-tip {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 14, 24, 0.52);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .fusion-switch {
+      pointer-events: auto;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 100ms ease, background-color 160ms ease;
+    }
+    .fusion-switch:hover { background: rgba(255, 255, 255, 0.32); }
+    .fusion-switch:active { transform: scale(0.95); }
+
+    /* ---------------- 5. Auto-Legibility Split Scene + Everyday Controls ---------------- */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .split-stage {
+      position: relative;
+      min-height: 340px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .split-half {
+      position: relative;
+      overflow: hidden;
+    }
+    .split-half img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .split-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 248px;
+      margin-top: -66px;
+      margin-left: -124px;
+      padding: 18px 20px;
+      border-radius: 24px;
+      z-index: 4;
+      cursor: ew-resize;
+      touch-action: none;
+      user-select: none;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      transition: color 220ms ease, background-color 220ms ease;
+    }
+    .split-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    .split-card p { margin: 0; font-size: 13.5px; line-height: 1.5; opacity: 0.9; }
+
+    .controls-panel {
+      position: relative;
+      min-height: 340px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .controls-panel > .stage-bg { filter: brightness(0.92); }
+
+    .mini-search {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .mini-search input {
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+    }
+    .mini-search input::placeholder { color: rgba(255, 255, 255, 0.78); }
+
+    .toggle-row {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-radius: 20px;
+      color: #ffffff;
+      background: rgba(16, 20, 32, 0.26);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .glass-switch {
+      width: 52px; height: 30px;
+      border-radius: 99px;
+      padding: 3px;
+      background: rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      transition: background-color 220ms ease;
+    }
+    .glass-switch[aria-checked="true"] { background: #34c759; }
+    .glass-switch-knob {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-switch[aria-checked="true"] .glass-switch-knob { transform: translateX(22px); }
+
+    .mini-tab-dock {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+    }
+    .mini-tab {
+      padding: 9px 10px;
+      border-radius: var(--radius-pill);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .mini-tab.is-active {
+      background: rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    /* ---------------- Bottom Floating iOS 26 Liquid Glass Dock ---------------- */
+    .dock-wrap {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .floating-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 30px;
+      background: var(--lgk-tint-light-regular, rgba(255, 255, 255, 0.40));
+      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      transition: background-color 260ms ease;
+    }
+    html[data-theme="dark"] .floating-dock {
+      background: var(--lgk-tint-dark-regular, rgba(22, 26, 36, 0.46));
+      box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    }
+
+    /* Non-nested luminous icons inside the glass dock (Chromium backdrop-root rule) */
+    .dock-item {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      color: var(--ink);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.16));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 12px rgba(15, 23, 42, 0.10);
+      text-decoration: none;
+      font-size: 19px;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+    html[data-theme="dark"] .dock-item {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .dock-item:hover { transform: translateY(-4px) scale(1.06); }
+    .dock-item:active { transform: scale(0.93); }
+
+    .dock-divider {
+      width: 1px;
+      height: 26px;
+      background: var(--hairline);
+      margin: 0 2px;
+    }
+
+    .palette-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 4px;
+    }
+
+    .swatch {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      transition: transform 140ms ease, box-shadow 160ms ease;
+    }
+    .swatch:hover { transform: scale(1.14); }
+    .swatch:active { transform: scale(0.92); }
+    .swatch.is-active { box-shadow: 0 0 0 2.5px var(--accent), 0 3px 10px rgba(0, 0, 0, 0.22); }
+
+    /* ---------------- Quiet Minimal Footer ---------------- */
+    footer {
+      margin-top: 84px;
+      padding: 28px 0 16px;
+      border-top: 1px solid var(--hairline);
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+    footer a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      margin: 0 10px;
+    }
+    footer a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* ---------------- Responsive & Accessibility ---------------- */
+    @media (max-width: 860px) {
+      .gallery-grid, .play-grid, .kit-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero-loupe { width: 140px; height: 140px; margin-left: -70px; margin-top: -70px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
   </style>
-  <script>window.location.replace('./demo-v7-phd.html');</script>
 </head>
 <body>
-  <main>
-    <h1>liquid-glass-kit v7.0.0</h1>
-    <p>Redirecting to the interactive v7.0 PhD Showcase Lab&hellip;</p>
-    <p>
-      <a href="./demo-v7-phd.html">Live v7.0 Lab</a>
-      <a href="./thesis-v7.html">PhD Dissertation</a>
-      <a href="./examples/vanilla-cdn.html">Vanilla Starter</a>
-    </p>
+
+  <!-- Floating Apple HIG Top Bar -->
+  <div class="top-nav-wrap">
+    <nav class="top-nav" data-liquid-glass="navbar" aria-label="主导航">
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>Liquid Glass</a>
+      <div class="nav-links">
+        <a class="nav-link is-active" href="#gallery">光影画廊</a>
+        <a class="nav-link" href="#playground">随手体验</a>
+        <a class="nav-link" href="#fusion">液态融合</a>
+        <a class="nav-link" href="#everyday">日常组件</a>
+      </div>
+      <button class="icon-pill-btn" id="themeBtn" type="button" title="切换浅色 / 深色模式" aria-label="切换浅色或深色模式">
+        <span id="themeIcon" aria-hidden="true"><svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 1. Full-Bleed Photography Hero with Draggable Optical Loupe -->
+  <header class="hero" id="top">
+    <img class="hero-photo" src="./assets/hero-fjord.jpg" alt="阳光洒在挪威峡湾山峰与碧蓝湖面上的风景照片">
+    <div class="hero-vignette"></div>
+
+    <div class="hero-loupe" id="heroLoupe" data-liquid-glass="loupe" data-lg-theme="light" role="group" aria-roledescription="可拖拽光学放大镜" aria-label="可拖拽液态玻璃放大镜" tabindex="0">
+      <span class="loupe-hint" id="loupeHint">拖我看看折射</span>
+    </div>
+
+    <div class="hero-inner">
+      <h1 class="hero-title">像水一样清透，一触即动</h1>
+      <p class="hero-sub">拖动画布上的玻璃圆镜，亲眼看见真实的光影弯曲、边缘彩虹与自然弹性。</p>
+      <div class="hero-actions">
+        <a class="hero-cta" href="#gallery" data-liquid-glass="pill" data-lg-theme="light">开始探索</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 2. Photography Gallery with 3 Material Styles -->
+    <section id="gallery">
+      <div class="section-head">
+        <h2>三种玻璃质感，随场景呼吸</h2>
+        <p>轻点切换外观，感受玻璃在白墙日光、雨夜霓虹、晨露绿叶与极光冰湖上的真实折射层次。</p>
+      </div>
+
+      <div class="seg-wrap">
+        <div class="segmented" role="tablist" aria-label="选择玻璃质感">
+          <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-style="clear">清透玻璃</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-style="regular">柔和磨砂</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-style="prism">棱镜炫彩</button>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="photo-card">
+          <img src="./assets/gallery-architecture.jpg" alt="蓝天下的白色地中海弧形建筑与阳光阴影">
+          <div class="photo-badge on-light js-gallery-glass" data-liquid-glass="clear" data-lg-theme="light">正午日光</div>
+          <div class="photo-overlay-bar on-light js-gallery-glass" data-liquid-glass="clear" data-lg-theme="light">
+            <div>
+              <div class="photo-caption-title">白墙与光影几何</div>
+              <div class="photo-caption-sub">边缘自然弯折建筑线条</div>
+            </div>
+            <button class="photo-heart" type="button" aria-label="喜欢这张照片">&#9825;</button>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <img src="./assets/gallery-tokyo-neon.jpg" alt="雨后夜晚的灯笼与霓虹倒映在湿润石板路上">
+          <div class="photo-badge js-gallery-glass" data-liquid-glass="clear" data-lg-theme="dark">雨夜微光</div>
+          <div class="photo-overlay-bar js-gallery-glass" data-liquid-glass="clear" data-lg-theme="dark">
+            <div>
+              <div class="photo-caption-title">石板路上的霓虹倒影</div>
+              <div class="photo-caption-sub">暗色下依然通透饱满</div>
+            </div>
+            <button class="photo-heart" type="button" aria-label="喜欢这张照片">&#9825;</button>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <img src="./assets/gallery-botanical-dew.jpg" alt="清晨阳光与露珠覆盖的翠绿热带龟背竹叶片">
+          <div class="photo-badge js-gallery-glass" data-liquid-glass="clear" data-lg-theme="dark">自然晨露</div>
+          <div class="photo-overlay-bar js-gallery-glass" data-liquid-glass="clear" data-lg-theme="dark">
+            <div>
+              <div class="photo-caption-title">叶脉与水滴高光</div>
+              <div class="photo-caption-sub">轻盈贴合鲜活色彩</div>
+            </div>
+            <button class="photo-heart" type="button" aria-label="喜欢这张照片">&#9825;</button>
+          </div>
+        </article>
+
+        <article class="photo-card">
+          <img src="./assets/gallery-aurora-peaks.jpg" alt="璀璨的翠绿与紫色极光倒映在静谧雪山冰湖上">
+          <div class="photo-badge js-gallery-glass" data-liquid-glass="clear" data-lg-theme="dark">极光冰湖</div>
+          <div class="photo-overlay-bar js-gallery-glass" data-liquid-glass="clear" data-lg-theme="dark">
+            <div>
+              <div class="photo-caption-title">流动的星夜色彩</div>
+              <div class="photo-caption-sub">随背景明暗自然呼吸</div>
+            </div>
+            <button class="photo-heart" type="button" aria-label="喜欢这张照片">&#9825;</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Hands-On Fluid Playground -->
+    <section id="playground">
+      <div class="section-head">
+        <h2>随手一抛，自然回弹贴边</h2>
+        <p>把音乐卡片甩向任意角落，感受像真实物理一样的惯性与缓冲；拖动右侧滑块，实时调节玻璃通透度。</p>
+      </div>
+
+      <div class="play-grid">
+        <div class="stage-card" id="pipStage">
+          <img class="stage-bg" src="./assets/gallery-aurora-peaks.jpg" alt="极光山湖背景">
+          <div class="stage-hint">按住音乐卡片，拖动或轻甩到四个角落</div>
+
+          <div class="pip-music" id="pipMusic" data-liquid-glass="music" data-lg-theme="dark">
+            <div class="music-top">
+              <img class="album-art" src="./assets/album-vinyl-art.jpg" alt="海上落日玻璃球专辑封面">
+              <div>
+                <div class="music-title">光影漫游</div>
+                <div class="music-artist">海面微光 · 精选集</div>
+              </div>
+            </div>
+            <div class="music-progress"><div class="music-progress-fill" id="musicFill"></div></div>
+            <div class="music-controls">
+              <button class="music-btn" id="prevBtn" type="button" aria-label="上一首">&#9198;</button>
+              <button class="music-btn play" id="playBtn" type="button" aria-label="播放或暂停">&#9654;</button>
+              <button class="music-btn" id="nextBtn" type="button" aria-label="下一首">&#9197;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-stage">
+          <img class="stage-bg" src="./assets/gallery-botanical-dew.jpg" alt="绿叶晨露背景">
+
+          <div class="clarity-box" data-liquid-glass="regular" data-lg-theme="dark">
+            <div class="clarity-row">
+              <span>玻璃通透度</span>
+              <span id="clarityLabel">平衡</span>
+            </div>
+            <input class="clarity-slider" id="claritySlider" type="range" min="0" max="100" value="42" aria-label="调节玻璃通透度">
+          </div>
+
+          <div class="notif-stack is-collapsed" id="notifStack">
+            <button class="notif-item" type="button" data-liquid-glass="notification" data-lg-theme="dark">
+              <span class="notif-ico" aria-hidden="true">&#9728;</span>
+              <span>
+                <div class="notif-title">今日晴朗 · 22°C</div>
+                <div class="notif-body">轻点这里，展开或收起全部通知卡片</div>
+              </span>
+            </button>
+            <div class="notif-item" data-liquid-glass="notification" data-lg-theme="dark">
+              <span class="notif-ico" aria-hidden="true"><svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+              <span>
+                <div class="notif-title">正在播放 · 光影漫游</div>
+                <div class="notif-body">左侧音乐卡片支持随时中途抓停</div>
+              </span>
+            </div>
+            <div class="notif-item" data-liquid-glass="notification" data-lg-theme="dark">
+              <span class="notif-ico" aria-hidden="true"><svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+              <span>
+                <div class="notif-title">主题色随心切换</div>
+                <div class="notif-body">点一下屏幕最下方的彩色小圆点试试</div>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. WebGL2 Live Liquid Fusion -->
+    <section id="fusion">
+      <div class="section-head">
+        <h2>靠近彼此，如水滴般融合</h2>
+        <p>按住画布中的玻璃胶囊并互相靠近，观察它们在相接瞬间柔和连成一体。</p>
+      </div>
+
+      <div class="fusion-shell" id="fusionShell">
+        <canvas class="fusion-canvas" id="fusionCanvas" aria-label="可拖拽液态玻璃融合互动画布"></canvas>
+        <div class="fusion-bar">
+          <div class="fusion-tip">按住并拖动任意水滴胶囊，靠近中央即可融为一体</div>
+          <button class="fusion-switch" id="fusionBgBtn" type="button">换一张背景</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Auto-Legibility & Everyday Controls -->
+    <section id="everyday">
+      <div class="section-head">
+        <h2>明暗背景之间，文字始终清晰</h2>
+        <p>左右拖动玻璃文字卡片穿越极亮白墙与深邃暗夜，系统会自动守护文字可读性，无需手工微调。</p>
+      </div>
+
+      <div class="kit-grid">
+        <div class="split-stage" id="splitStage">
+          <div class="split-half"><img src="./assets/gallery-architecture.jpg" alt="明亮白色建筑背景"></div>
+          <div class="split-half"><img src="./assets/gallery-tokyo-neon.jpg" alt="深邃雨夜街道背景"></div>
+
+          <div class="split-card" id="splitCard" data-liquid-glass="card" data-lg-theme="light">
+            <h3 id="splitTitle">左右拖我试试看</h3>
+            <p id="splitDesc">滑向明亮白墙或深色雨夜，文字与底衬都会自动保持舒适清晰。</p>
+          </div>
+        </div>
+
+        <div class="controls-panel">
+          <img class="stage-bg" src="./assets/hero-fjord.jpg" alt="峡湾水波背景">
+
+          <label class="mini-search" data-liquid-glass="search" data-lg-theme="dark">
+            <span aria-hidden="true"><svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+            <input type="text" placeholder="搜索照片、地点或灵感…" aria-label="示例搜索框">
+          </label>
+
+          <div class="toggle-row" data-liquid-glass="regular" data-lg-theme="dark">
+            <span>液态折射光效</span>
+            <button class="glass-switch" id="effectToggle" type="button" role="switch" aria-checked="true" aria-label="开关液态折射光效">
+              <span class="glass-switch-knob"></span>
+            </button>
+          </div>
+
+          <div class="mini-tab-dock" data-liquid-glass="tabdock" data-lg-theme="dark" role="tablist" aria-label="示例底栏标签">
+            <button class="mini-tab is-active" type="button" role="tab" aria-selected="true">精选</button>
+            <button class="mini-tab" type="button" role="tab" aria-selected="false">相册</button>
+            <button class="mini-tab" type="button" role="tab" aria-selected="false">收藏</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Liquid Glass 视觉体验</span>
+      <span>·</span>
+      <a href="./demo-v7-phd.html">开发者实验室</a>
+      <a href="./technical-report.html">技术报告</a>
+      <a href="https://github.com/zy1026809652/liquid-glass-kit" target="_blank" rel="noopener">GitHub</a>
+    </footer>
   </main>
+
+  <!-- Floating Apple iOS 26 Bottom Dock + Visual Monet Swatches -->
+  <div class="dock-wrap">
+    <div class="floating-dock" data-liquid-glass="dock" role="toolbar" aria-label="快捷导航与氛围色调">
+      <a class="dock-item" href="#top" title="回到顶部" aria-label="回到顶部">
+        <svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+      </a>
+      <a class="dock-item" href="#gallery" title="光影画廊" aria-label="光影画廊">
+        <svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L6 18.2"/></svg>
+      </a>
+      <a class="dock-item" href="#playground" title="随手体验" aria-label="随手体验">
+        <svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </a>
+      <a class="dock-item" href="#fusion" title="液态融合" aria-label="液态融合">
+        <svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8C12 2.8 5.5 10.2 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.2 12 2.8 12 2.8Z"/></svg>
+      </a>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <div class="palette-dots" role="radiogroup" aria-label="氛围色调">
+        <button class="swatch is-active" type="button" data-monet="glacial" title="冰川" aria-label="冰川色调" style="background: linear-gradient(135deg, #bae6fd, #0284c7);"></button>
+        <button class="swatch" type="button" data-monet="twilight" title="暮光" aria-label="暮光色调" style="background: linear-gradient(135deg, #c4b5fd, #6d28d9);"></button>
+        <button class="swatch" type="button" data-monet="botanical" title="森屿" aria-label="森屿色调" style="background: linear-gradient(135deg, #86efac, #059669);"></button>
+        <button class="swatch" type="button" data-monet="amber" title="琥珀" aria-label="琥珀色调" style="background: linear-gradient(135deg, #fde68a, #d97706);"></button>
+        <button class="swatch" type="button" data-monet="sakura" title="樱雪" aria-label="樱雪色调" style="background: linear-gradient(135deg, #fbcfe8, #db2777);"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./dist/liquid-glass-kit.js"></script>
+  <script type="module">
+    import { createLiquidGlassGPU } from './dist/liquid-glass-gpu.mjs';
+
+    const LGK = window.LiquidGlassKit;
+    const html = document.documentElement;
+
+    /* ---- 1. Light / Dark Mode Toggle ---- */
+    const themeBtn = document.getElementById('themeBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const MOON_SVG = '<svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+    const SUN_SVG = '<svg class="sf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    let isDark = false;
+    themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+      LGK.setTheme(isDark ? 'dark' : 'light');
+    });
+
+    /* ---- 2. Monet Palette Swatches in Bottom Dock ---- */
+    const swatches = document.querySelectorAll('.swatch');
+    swatches.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        swatches.forEach((s) => s.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        LGK.setMonetPalette(btn.dataset.monet);
+      });
+    });
+
+    /* ---- 3. Hero Draggable Optical Loupe (1:1 Direct Manipulation + Momentum Spring) ---- */
+    (function initHeroLoupe() {
+      const hero = document.getElementById('top');
+      const loupe = document.getElementById('heroLoupe');
+      const hint = document.getElementById('loupeHint');
+      let spX = LGK.createSpring({ dampingRatio: 0.88, response: 0.36, value: 0, target: 0 });
+      let spY = LGK.createSpring({ dampingRatio: 0.88, response: 0.36, value: 0, target: 0 });
+      let dragging = false, startClientX = 0, startClientY = 0, startOffX = 0, startOffY = 0;
+      let curX = 0, curY = 0, rafId = 0, lastT = 0;
+      const trail = [];
+
+      function bounds() {
+        const rect = hero.getBoundingClientRect();
+        return {
+          maxX: Math.max(80, rect.width * 0.42),
+          maxY: Math.max(70, rect.height * 0.32)
+        };
+      }
+
+      function applyPos(x, y) {
+        curX = x; curY = y;
+        loupe.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      }
+
+      function tick(now) {
+        const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+        lastT = now;
+        const rx = spX.step(dt);
+        const ry = spY.step(dt);
+        applyPos(rx.value, ry.value);
+        if (!rx.settled || !ry.settled) rafId = requestAnimationFrame(tick);
+        else rafId = 0;
+      }
+
+      loupe.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        loupe.setPointerCapture(e.pointerId);
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        hint.style.opacity = '0';
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+        startOffX = curX;
+        startOffY = curY;
+        trail.length = 0;
+        trail.push({ x: curX, y: curY, t: performance.now() });
+      });
+
+      loupe.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const b = bounds();
+        const nx = Math.max(-b.maxX, Math.min(b.maxX, startOffX + (e.clientX - startClientX)));
+        const ny = Math.max(-b.maxY, Math.min(b.maxY, startOffY + (e.clientY - startClientY)));
+        applyPos(nx, ny);
+        trail.push({ x: nx, y: ny, t: performance.now() });
+        while (trail.length > 6) trail.shift();
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        let vx = 0, vy = 0;
+        if (trail.length >= 2) {
+          const a = trail[0], z = trail[trail.length - 1];
+          const dt = Math.max(0.016, (z.t - a.t) / 1000);
+          vx = Math.max(-1800, Math.min(1800, (z.x - a.x) / dt));
+          vy = Math.max(-1800, Math.min(1800, (z.y - a.y) / dt));
+        }
+        const b = bounds();
+        const projX = Math.max(-b.maxX, Math.min(b.maxX, curX + vx * 0.14));
+        const projY = Math.max(-b.maxY, Math.min(b.maxY, curY + vy * 0.14));
+        spX = LGK.createSpring({ dampingRatio: 0.88, response: 0.36, value: curX, target: projX, velocity: vx });
+        spY = LGK.createSpring({ dampingRatio: 0.88, response: 0.36, value: curY, target: projY, velocity: vy });
+        lastT = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+      loupe.addEventListener('pointerup', endDrag);
+      loupe.addEventListener('pointercancel', endDrag);
+    })();
+
+    /* ---- 4. Gallery 3-Style Switcher (Clear / Regular / Prism) & Hearts ---- */
+    const segBtns = document.querySelectorAll('.seg-btn');
+    const galleryGlassEls = document.querySelectorAll('.js-gallery-glass');
+    segBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        segBtns.forEach((b) => { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+        const preset = btn.dataset.style;
+        galleryGlassEls.forEach((el) => {
+          el.setAttribute('data-liquid-glass', preset);
+          LGK.mount(el, preset);
+        });
+      });
+    });
+
+    document.querySelectorAll('.photo-heart').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const liked = btn.classList.toggle('is-liked');
+        btn.innerHTML = liked ? '&#9829;' : '&#9825;';
+      });
+    });
+
+    /* ---- 5. Draggable PiP Music Player (WWDC18 Velocity Handoff + Momentum Projection) ---- */
+    (function initPiPMusic() {
+      const stage = document.getElementById('pipStage');
+      const card = document.getElementById('pipMusic');
+      const pad = 20;
+      let curX = pad, curY = 74;
+      let spX = LGK.createSpring({ dampingRatio: 0.82, response: 0.40, value: curX, target: curX });
+      let spY = LGK.createSpring({ dampingRatio: 0.82, response: 0.40, value: curY, target: curY });
+      let dragging = false, grabX = 0, grabY = 0, rafId = 0, lastT = 0;
+      const trail = [];
+
+      function bounds() {
+        const sr = stage.getBoundingClientRect();
+        const cr = card.getBoundingClientRect();
+        return {
+          minX: pad, maxX: Math.max(pad, sr.width - cr.width - pad),
+          minY: 64, maxY: Math.max(64, sr.height - cr.height - pad)
+        };
+      }
+
+      function setPos(x, y) {
+        curX = x; curY = y;
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      }
+      setPos(curX, curY);
+
+      function project(v, decel = 0.996) {
+        return (v / 1000) * decel / (1 - decel);
+      }
+
+      function tick(now) {
+        const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+        lastT = now;
+        const rx = spX.step(dt);
+        const ry = spY.step(dt);
+        setPos(rx.value, ry.value);
+        if (!rx.settled || !ry.settled) rafId = requestAnimationFrame(tick);
+        else rafId = 0;
+      }
+
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        card.setPointerCapture(e.pointerId);
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        const sr = stage.getBoundingClientRect();
+        grabX = (e.clientX - sr.left) - curX;
+        grabY = (e.clientY - sr.top) - curY;
+        trail.length = 0;
+        trail.push({ x: curX, y: curY, t: performance.now() });
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const sr = stage.getBoundingClientRect();
+        const b = bounds();
+        let nx = (e.clientX - sr.left) - grabX;
+        let ny = (e.clientY - sr.top) - grabY;
+        // Soft rubber-banding past stage edges
+        if (nx < b.minX) nx = b.minX + (nx - b.minX) * 0.25;
+        if (nx > b.maxX) nx = b.maxX + (nx - b.maxX) * 0.25;
+        if (ny < b.minY) ny = b.minY + (ny - b.minY) * 0.25;
+        if (ny > b.maxY) ny = b.maxY + (ny - b.maxY) * 0.25;
+        setPos(nx, ny);
+        const now = performance.now();
+        trail.push({ x: nx, y: ny, t: now });
+        while (trail.length > 6) trail.shift();
+      });
+
+      function release() {
+        if (!dragging) return;
+        dragging = false;
+        let vx = 0, vy = 0;
+        if (trail.length >= 2) {
+          const a = trail[0], z = trail[trail.length - 1];
+          const dt = Math.max(0.016, (z.t - a.t) / 1000);
+          vx = Math.max(-2400, Math.min(2400, (z.x - a.x) / dt));
+          vy = Math.max(-2400, Math.min(2400, (z.y - a.y) / dt));
+        }
+        const b = bounds();
+        const projX = curX + project(vx);
+        const projY = curY + project(vy);
+        const snapX = (projX - b.minX < b.maxX - projX) ? b.minX : b.maxX;
+        const snapY = (projY - b.minY < b.maxY - projY) ? b.minY : b.maxY;
+        spX = LGK.createSpring({ dampingRatio: 0.82, response: 0.42, value: curX, target: snapX, velocity: vx });
+        spY = LGK.createSpring({ dampingRatio: 0.82, response: 0.42, value: curY, target: snapY, velocity: vy });
+        lastT = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+      card.addEventListener('pointerup', release);
+      card.addEventListener('pointercancel', release);
+
+      // Play/pause simulation
+      const playBtn = document.getElementById('playBtn');
+      const fill = document.getElementById('musicFill');
+      let playing = false, pct = 38;
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+      });
+      document.getElementById('prevBtn').addEventListener('click', () => { pct = 10; fill.style.width = pct + '%'; });
+      document.getElementById('nextBtn').addEventListener('click', () => { pct = 64; fill.style.width = pct + '%'; });
+      setInterval(() => {
+        if (!playing) return;
+        pct = pct >= 98 ? 4 : pct + 1.5;
+        fill.style.width = pct + '%';
+      }, 600);
+    })();
+
+    /* ---- 6. Clarity Slider & Notification Stack ---- */
+    const claritySlider = document.getElementById('claritySlider');
+    const clarityLabel = document.getElementById('clarityLabel');
+    claritySlider.addEventListener('input', () => {
+      const v = Number(claritySlider.value) / 100;
+      LGK.setClarity(v);
+      clarityLabel.textContent = v < 0.28 ? '水晶清透' : v < 0.68 ? '柔和平衡' : '温润磨砂';
+    });
+
+    const notifStack = document.getElementById('notifStack');
+    notifStack.querySelector('button').addEventListener('click', () => {
+      notifStack.classList.toggle('is-collapsed');
+    });
+
+    /* ---- 7. WebGL2 Live Liquid Fusion Canvas ---- */
+    (function initLiquidFusion() {
+      const shell = document.getElementById('fusionShell');
+      const canvas = document.getElementById('fusionCanvas');
+      const bgBtn = document.getElementById('fusionBgBtn');
+      const gpu = createLiquidGlassGPU(canvas);
+      const bgs = ['./assets/gallery-tokyo-neon.jpg', './assets/gallery-aurora-peaks.jpg', './assets/hero-fjord.jpg'];
+      let bgIdx = 0;
+
+      const droplets = [
+        { cx: 0.41, cy: 0.48, hw: 112, hh: 62, r: 62, bezel: 34, strength: 1.22, disp: 0.068 },
+        { cx: 0.59, cy: 0.48, hw: 94, hh: 62, r: 62, bezel: 34, strength: 1.22, disp: 0.068 }
+      ];
+      let activeIdx = -1;
+
+      function resizeAndLoad() {
+        const rect = shell.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(320, Math.round(rect.width * dpr));
+        canvas.height = Math.max(220, Math.round(rect.height * dpr));
+        const img = new Image();
+        img.onload = () => {
+          if (gpu.supported) {
+            gpu.setBackdrop(img);
+            renderFusion();
+          } else {
+            const ctx = canvas.getContext('2d');
+            if (ctx) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          }
+        };
+        img.src = bgs[bgIdx];
+      }
+
+      function renderFusion() {
+        if (!gpu.supported) return;
+        const w = canvas.width || 1200, h = canvas.height || 675;
+        const scale = Math.max(0.65, Math.min(1.6, w / 1100));
+        const shapes = droplets.map((d) => ({
+          cx: d.cx * w,
+          cy: d.cy * h,
+          hw: d.hw * scale,
+          hh: d.hh * scale,
+          r: d.r * scale,
+          bezel: d.bezel * scale,
+          strength: d.strength,
+          dispersion: d.disp
+        }));
+        gpu.render(shapes, {
+          smoothK: 64 * scale,
+          clarity: 0.24,
+          theme: bgIdx === 2 ? 'light' : 'dark',
+          tint: [0.88, 0.95, 1.0, 0.06],
+          lightAngle: -0.785398
+        });
+      }
+
+      shell.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = shell.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const d0 = Math.hypot(px - droplets[0].cx, py - droplets[0].cy);
+        const d1 = Math.hypot(px - droplets[1].cx, py - droplets[1].cy);
+        activeIdx = d0 <= d1 ? 0 : 1;
+        shell.setPointerCapture(e.pointerId);
+        droplets[activeIdx].cx = Math.max(0.14, Math.min(0.86, px));
+        droplets[activeIdx].cy = Math.max(0.20, Math.min(0.76, py));
+        renderFusion();
+      });
+
+      shell.addEventListener('pointermove', (e) => {
+        if (activeIdx === -1) return;
+        const rect = shell.getBoundingClientRect();
+        droplets[activeIdx].cx = Math.max(0.14, Math.min(0.86, (e.clientX - rect.left) / rect.width));
+        droplets[activeIdx].cy = Math.max(0.20, Math.min(0.76, (e.clientY - rect.top) / rect.height));
+        renderFusion();
+      });
+
+      function stopDrop() { activeIdx = -1; }
+      shell.addEventListener('pointerup', stopDrop);
+      shell.addEventListener('pointercancel', stopDrop);
+
+      bgBtn.addEventListener('click', () => {
+        bgIdx = (bgIdx + 1) % bgs.length;
+        resizeAndLoad();
+      });
+
+      window.addEventListener('resize', resizeAndLoad);
+      resizeAndLoad();
+    })();
+
+    /* ---- 8. Auto-Legibility Split Drag Demo (WCAG Contrast Guard in Action) ---- */
+    (function initSplitLegibility() {
+      const stage = document.getElementById('splitStage');
+      const card = document.getElementById('splitCard');
+      const title = document.getElementById('splitTitle');
+      const desc = document.getElementById('splitDesc');
+      let dragging = false, offsetX = 0, startClientX = 0, startOffX = 0;
+
+      function applyLegibility(x) {
+        const w = stage.clientWidth || 500;
+        const ratio = (w * 0.5 + x) / w; // 0 = bright white architecture, 1 = dark Tokyo night
+        const overDark = ratio >= 0.5;
+        const sampleRgb = overDark ? [26, 30, 42] : [235, 240, 248];
+        const guard = LGK.ensureWCAGContrast(sampleRgb, { target: 4.5 });
+        card.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+        card.style.color = guard.ink;
+        card.style.background = overDark
+          ? `rgba(14, 18, 28, ${Math.max(0.32, guard.minScrimAlpha + 0.26).toFixed(2)})`
+          : `rgba(255, 255, 255, ${Math.max(0.46, guard.minScrimAlpha + 0.36).toFixed(2)})`;
+        title.textContent = overDark ? '深色夜境 · 自动提亮字色' : '强光白墙 · 自动深色护眼';
+        desc.textContent = overDark
+          ? '穿过霓虹暗夜时自动切换浅色文字与柔和护衬，阅读轻松不费力。'
+          : '滑入明亮建筑日光区自动转为深色文字，强光下依然清晰锐利。';
+      }
+
+      applyLegibility(-70);
+
+      card.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        card.setPointerCapture(e.pointerId);
+        startClientX = e.clientX;
+        startOffX = offsetX;
+      });
+      card.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const limit = Math.max(70, (stage.clientWidth - card.offsetWidth) * 0.44);
+        offsetX = Math.max(-limit, Math.min(limit, startOffX + (e.clientX - startClientX)));
+        applyLegibility(offsetX);
+      });
+      const done = () => { dragging = false; };
+      card.addEventListener('pointerup', done);
+      card.addEventListener('pointercancel', done);
+    })();
+
+    /* ---- 9. Everyday Controls: Live Effect Switch & Tab Dock ---- */
+    const effectToggle = document.getElementById('effectToggle');
+    effectToggle.addEventListener('click', () => {
+      const next = effectToggle.getAttribute('aria-checked') !== 'true';
+      effectToggle.setAttribute('aria-checked', String(next));
+      LGK.setEnabled(next);
+    });
+
+    const miniTabs = document.querySelectorAll('.mini-tab');
+    miniTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        miniTabs.forEach((t) => { t.classList.remove('is-active'); t.setAttribute('aria-selected', 'false'); });
+        tab.classList.add('is-active');
+        tab.setAttribute('aria-selected', 'true');
+      });
+    });
+
+    /* ---- 10. Active Top Nav Highlight on Scroll ---- */
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = ['gallery', 'playground', 'fusion', 'everyday'].map((id) => document.getElementById(id));
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY + 200;
+      let activeId = 'gallery';
+      for (const sec of sections) {
+        if (sec && sec.offsetTop <= y) activeId = sec.id;
+      }
+      navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === '#' + activeId));
+    }, { passive: true });
+  </script>
 </body>
 </html>

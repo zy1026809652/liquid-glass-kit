@@ -1,6 +1,6 @@
 /*!
- * liquid-glass-kit.esm.js v7.0.0 (Universal 8-Stack Edition)
- * Zero-dependency ESM wrapper re-exporting all v7.0.0 core symbols.
+ * liquid-glass-kit.esm.js v7.1.0 (Universal 8-Stack Edition)
+ * Zero-dependency ESM wrapper re-exporting all v7.1.0 core symbols.
  */
 import LiquidGlassKit from './liquid-glass-kit.js';
 
@@ -43,6 +43,7 @@ export const buildOpticalMaps = LiquidGlassKit.buildOpticalMaps;
 export const buildRimSpecularURL = LiquidGlassKit.buildRimSpecularURL;
 export const evalMonotonicTone = LiquidGlassKit.evalMonotonicTone;
 export const buildToneTable = LiquidGlassKit.buildToneTable;
+export const quantizeLargestRemainder = LiquidGlassKit.quantizeLargestRemainder;
 
 export { LiquidGlassKit };
 export default LiquidGlassKit;

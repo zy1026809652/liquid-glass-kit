@@ -1,5 +1,5 @@
 /**
- * liquid-glass-kit v7.0.0 — Native Zero-Dependency Web Component (<liquid-glass>)
+ * liquid-glass-kit v7.1.0 — Native Zero-Dependency Web Component (<liquid-glass>)
  * Usage:
  *   import 'liquid-glass-kit/web-component';
  *   <liquid-glass preset="dock" monet="glacial" theme="auto">Home · Explore</liquid-glass>

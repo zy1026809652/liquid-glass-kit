@@ -114,7 +114,7 @@ export interface LiquidGlassKitAPI {
   srgbLuminance(rgb: [number, number, number]): number;
   wcagContrastRatio(rgb1: [number, number, number], rgb2: [number, number, number]): number;
   ensureWCAGContrast(bgRgb: [number, number, number], opts?: { large?: boolean; target?: number }): WCAGContrastResult;
-  createSpring(opts?: { dampingRatio?: number; response?: number; value?: number; target?: number; velocity?: number; precision?: number }): SpringController;
+  createSpring(opts?: { dampingRatio?: number; response?: number; value?: number; target?: number; velocity?: number; precision?: number; maxDt?: number }): SpringController;
   mountContainer(containerEl: Element, opts?: { spacing?: number }): { el: Element; spacing: number; mountedChildren: number; destroy(): void } | null;
   enableScrollAdapt(flag: boolean): void;
   mountScrollEdge(opts?: { top?: boolean; bottom?: boolean }): boolean | null;
@@ -126,6 +126,7 @@ export interface LiquidGlassKitAPI {
   buildRimSpecularURL(...args: unknown[]): unknown;
   evalMonotonicTone(x: number, theme: 'dark' | 'light', toneWeight: number): number;
   buildToneTable(theme: 'dark' | 'light', toneWeight: number): string;
+  quantizeLargestRemainder(weights: number[], total?: number): number[];
 }
 
 export declare const version: string;
@@ -155,7 +156,7 @@ export declare function sminCubicGrad(a: { d: number; nx: number; ny: number }, 
 export declare function srgbLuminance(rgb: [number, number, number]): number;
 export declare function wcagContrastRatio(rgb1: [number, number, number], rgb2: [number, number, number]): number;
 export declare function ensureWCAGContrast(bgRgb: [number, number, number], opts?: { large?: boolean; target?: number }): WCAGContrastResult;
-export declare function createSpring(opts?: { dampingRatio?: number; response?: number; value?: number; target?: number; velocity?: number; precision?: number }): SpringController;
+export declare function createSpring(opts?: { dampingRatio?: number; response?: number; value?: number; target?: number; velocity?: number; precision?: number; maxDt?: number }): SpringController;
 export declare function mountContainer(containerEl: Element, opts?: { spacing?: number }): { el: Element; spacing: number; mountedChildren: number; destroy(): void } | null;
 export declare function enableScrollAdapt(flag: boolean): void;
 export declare function mountScrollEdge(opts?: { top?: boolean; bottom?: boolean }): boolean | null;
@@ -167,6 +168,7 @@ export declare function buildOpticalMaps(...args: unknown[]): unknown;
 export declare function buildRimSpecularURL(...args: unknown[]): unknown;
 export declare function evalMonotonicTone(x: number, theme: 'dark' | 'light', toneWeight: number): number;
 export declare function buildToneTable(theme: 'dark' | 'light', toneWeight: number): string;
+export declare function quantizeLargestRemainder(weights: number[], total?: number): number[];
 
 export declare const LiquidGlassKit: LiquidGlassKitAPI;
 export default LiquidGlassKit;

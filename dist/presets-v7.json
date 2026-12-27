@@ -1,12 +1,12 @@
 {
-  "version": "7.0.0",
-  "theorems": [
-    "Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction (31-lambda Cauchy via feBlend multiply, 0 LSB error)",
-    "Theorem 8: C^2-Matched Rational-Tail Strictly Monotonic Tone Operator (0 highlight-rollover inversions)",
-    "Theorem 9: Frequency-Domain Fourier Blur Cutoff & Active-Tap Sparse Stencil Pruning (0.0000 SSIM loss, 2.9x faster rAF p50)",
-    "Theorem 10: Analytical C^2 Cubic-Polynomial Smooth-Min SDF Liquid Fusion (GlassEffectContainer Metaball Morphing)",
-    "Theorem 11: Real-Time WCAG 2.2 Contrast Gatekeeper, Monet HCT Harmony & Interruptible Critically-Damped Spring Solver",
-    "Theorem 12: 4-Tier Hardware & Chrome/Edge DirectComposition Auto-Dispatcher"
+  "version": "7.1.0",
+  "methods": [
+    "Proposition 1: Finite-Stencil Chromatic Tensor-Factored Bilinear Spectral Reconstruction (31-lambda Cauchy via feBlend multiply, 0 LSB per-channel accuracy)",
+    "Frequency-Domain Scattering Cutoff & Active-Tap Sparse Stencil Pruning (effBlur >= 3.8px -> 1-pass 1:1 IGN)",
+    "C^2-Matched Rational-Tail Strictly Monotonic Tone Correction (0 highlight-rollover inversions)",
+    "Analytical C^2 Cubic-Polynomial Smooth-Min SDF Liquid Fusion (Quilez smin3 in WebGL2)",
+    "WCAG 2.2 Minimum-Scrim Contrast Gatekeeper, Curated Monet Palettes & Exact Analytical WWDC18 Spring Solver",
+    "4-Tier Hardware & Browser Auto-Dispatcher"
   ],
   "law": {
     "appleSmoothing": 0.528665,

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * liquid-glass-kit v7.0.0 — Zero-Dependency Tailwind CSS Plugin
+ * liquid-glass-kit v7.1.0 — Zero-Dependency Tailwind CSS Plugin
  * Usage in tailwind.config.js:
  *   plugins: [require('liquid-glass-kit/tailwind')]
  */

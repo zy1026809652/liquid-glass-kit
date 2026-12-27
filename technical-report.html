@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>liquid-glass-kit v7.1.0 — Technical Report &amp; Experimental Evaluation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230284c7'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --surface: #f8fafc;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 24px 72px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.68;
+      font-size: 15px;
+    }
+    .page { max-width: 920px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 700;
+    }
+    h1 { font-size: 26px; line-height: 1.3; margin: 10px 0 6px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    h2 { font-size: 19px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; }
+    h3 { font-size: 16px; margin: 20px 0 8px; }
+    .callout {
+      padding: 14px 16px; border-radius: 10px; border-left: 4px solid var(--warn-border);
+      background: var(--warn-bg); font-size: 13.5px; margin: 16px 0 22px;
+    }
+    .grid-kpi {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin: 18px 0 24px;
+    }
+    .kpi {
+      padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+    }
+    .kpi-v { font-size: 22px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .kpi-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    th { background: var(--surface); font-weight: 700; }
+    td.num, th.num { text-align: right; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px;
+    }
+    .formula {
+      background: var(--surface); border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 10px 14px; margin: 10px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+      overflow-x: auto;
+    }
+    @media print {
+      body { padding: 0; font-size: 11.5pt; }
+      .topbar { display: none; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div><span class="badge">Technical Report · v7.1.0</span></div>
+      <nav class="nav-links">
+        <a class="btn" href="./index.html">Live Interactive Demo</a>
+        <a class="btn" href="./docs/technical-report-v8.md">Full Markdown Report</a>
+        <a class="btn" href="./docs/phd-research-proposal.md">3–5 Year PhD Proposal</a>
+        <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+      </nav>
+    </header>
+
+    <h1>受限固定管线合成器下的实时物理折射与色散界面表面重构技术报告</h1>
+    <p class="subtitle">Real-Time Physically-Based Refractive and Dispersive UI Surface Reconstruction under Constrained Filter-Graph Compositors · <code>liquid-glass-kit v7.1.0</code></p>
+
+    <div class="callout">
+      <strong>定位与实证边界声明：</strong>本文是一份严谨的工程技术报告（Technical Report），不是 3–5 年博士学位论文（长期基础研究规划独立见 <code>docs/phd-research-proposal.md</code>）。所有性能与数值指标均由开源脚本于单台 Windows 11 工作站（<code>12th Gen Intel Core i7-12800HX</code>，无头 Microsoft Edge + Node.js v22）在 <code>v7.1.0</code> 基线上实测产出。不包含物理 iPhone 原始帧缓冲采集、物理 Mali/Adreno 手机 GPU 跑分、物理 Intel HD 520 笔记本实测或人类 2AFC 主观盲测；代理配置档已明确标注为 <em>Desktop Proxy Only</em>。
+    </div>
+
+    <section class="grid-kpi">
+      <div class="kpi"><div class="kpi-v">0.9989 / 43.44 dB</div><div class="kpi-l">DOM Skia vs WebGL2 GLSL 跨引擎验证（11×11 高斯 SSIM / PSNR）</div></div>
+      <div class="kpi"><div class="kpi-v">5.8 ms (4.74×)</div><div class="kpi-l">无 VSync 桌面滚动中位数（95% MBB CI [5.6, 6.2]，较 v5 提速 4.74×）</div></div>
+      <div class="kpi"><div class="kpi-v">0.9957 / 0.9952</div><div class="kpi-l">内部解析参考拟合 SSIM（5 Windows 场景 / 全 6 场景含 S4）</div></div>
+      <div class="kpi"><div class="kpi-v">8 Official 2×</div><div class="kpi-l">Apple Newsroom WWDC25 iOS 26 实图对照（SHA-256 校验复现）</div></div>
+    </section>
+
+    <h2>1. 核心数学构造（Proposition 1）</h2>
+    <p>基于 Microsoft Edge / Skia 像素实证（<code>SkDisplacementMapImageFilter</code> 执行 <code>SkFilterMode::kNearest</code> 整数截断；<code>&lt;feBlend mode="multiply"&gt;</code> 在 sRGB 下执行 0-LSB 逐通道独立乘法），Proposition 1 给出两条严格条件：</p>
+    <div class="formula">1) 整数锚点零误差命中条件：S / (2 * 255) &lt; 0.5  &lt;=&gt;  S &lt; 255  （工程取 S &lt;= 220, S/510 &lt;= 0.4314）
+2) 3×3 中心模板（R = 1）一致最坏情况无截断色散界：δ_max &lt;= R - 0.5 = 0.5 px （2×2 模板一致最坏余量为 0.0 px）
+3) 31 波长 Cauchy 积分张量权重：W_t^(c)(p) = Σ_j w^(c)(λ_j) · b_t(u_j(p)),  Σ_t W_hat_t^(c)(p) ≡ 255</div>
+    <p><strong>边界钳制披露：</strong>当强色散陡峭倒角外缘满足 <code>δ_max &gt; 0.5 px</code>（如 <code>S3</code> 约 <code>2.04 px</code>、<code>prism</code> 大于 <code>3 px</code>）时，3×3 模板运行于边界钳制工作区以保持 <code>T = 9</code> 带宽上限；跨引擎实验证实该工作区倒角 PSNR 仍达 <code>40.14 dB</code>。权重经真正最大余数法量化（<code>10,004</code> 组分布 <code>0</code> 违例，单抽头误差 <code>0.0030334 &lt; 1/255</code>）。</p>
+
+    <h2>2. 工程启发式与配套方法（不冠以“定理”）</h2>
+    <ul>
+      <li><strong>频域散射截断启发式（<code>effBlur &gt;= 3.8 px</code>）</strong>：在光滑背景假设下，高斯核对高频屏幕空间程序化抖动（IGN）量化噪声具低通衰减作用；对高频纹理背景存在混频效应，因此作为受 6 场景消融实证支持的工程启发式规则。</li>
+      <li><strong><code>C²</code> 有理尾单调色调修正（<code>evalMonotonicTone</code>）</strong>：<code>40,008</code> 点 <code>0</code> 反转，<code>L0 = 0.85</code> 处解析 <code>C¹/C²</code> 跳变为 <code>0</code>，逆函数误差 <code>4.663e-15</code>。</li>
+      <li><strong>Quilez 三次 <code>smin</code> 液态融合</strong>：双分支解析梯度并显式单位归一化，<code>632</code> 点最大法线误差 <code>7.15e-11</code>。</li>
+      <li><strong>WCAG 2.2 最小遮罩守门</strong>：<code>1,010</code> 组配色 <code>0</code> 失败（<code>CR &gt;= 4.5:1</code>，最大遮罩 <code>α = 0.113</code>）；静态莫奈预设为轻量 sRGB 线性色偏（非运行时 CAM16/HCT）。</li>
+      <li><strong>精确闭式解析弹簧（v7.1.0）</strong>：替代 v7.0.0 半隐式 Euler，对欠阻尼/临界阻尼/过阻尼三态（步长不变性误差 <code>2.842e-14</code>）与任意有限 <code>dt &gt; 0</code> 无条件稳定，<code>dt = 0</code> 严格零跳变、<code>NaN/null</code> 安全隔离。</li>
+    </ul>
+
+    <h2>3. Tier 1：独立 WebGL2 跨引擎验证（初版 24.03 dB → 43.44 dB，+19.41 dB）</h2>
+    <p>修复初版 32 步奇异点采样偏差、色调/饱和度对齐及 1px 圆角抗锯齿早期返回 bug 后，相对 <code>S3</code> 解析参考（<code>42.81 dB</code>）消除 <code>18.78 dB</code> 落差，跨引擎最终 PSNR 累计提升 <code>+19.41 dB</code>：</p>
+    <table>
+      <thead>
+        <tr><th>S3 无模糊凸透镜分区</th><th class="num">初版（32-step + AA bug）</th><th class="num">中期（256-step 对齐）</th><th class="num">v7.1.0（+AA 修复）</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>全图 11×11 高斯 SSIM</td><td class="num">0.9576</td><td class="num">0.9985</td><td class="num"><strong>0.9989</strong></td></tr>
+        <tr><td>全图 PSNR</td><td class="num">24.03 dB</td><td class="num">40.27 dB</td><td class="num"><strong>43.44 dB</strong></td></tr>
+        <tr><td>平芯区（r &lt; 46 px）</td><td class="num">39.80 dB</td><td class="num">40.74 dB</td><td class="num"><strong>40.76 dB</strong></td></tr>
+        <tr><td>折射倒角区（46 ≤ r &lt; 70 px）</td><td class="num">18.26 dB</td><td class="num">40.12 dB</td><td class="num"><strong>40.14 dB</strong></td></tr>
+        <tr><td>1px 圆形外缘（70 ≤ r ≤ 74 px）</td><td class="num">17.27 dB</td><td class="num">28.62 dB</td><td class="num"><strong>35.79 dB</strong></td></tr>
+        <tr><td>背景外部（r &gt; 74 px）</td><td class="num">99.00 dB</td><td class="num">99.00 dB</td><td class="num"><strong>99.00 dB</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Tier 3：禁用 VSync 无节流统计学运行时基准（N = 300 帧，24 卡片纹理 DOM）</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>管线配置</th><th>测量范围</th><th class="num">原语</th><th class="num">Disp</th>
+          <th class="num">Bake Mean ± SD</th><th class="num">Pooled P50 [95% Block CI]</th><th class="num">Pooled Mean</th><th class="num">P95 / P99</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>css-blur-only</code></td><td>Desktop Host</td><td class="num">0</td><td class="num">0</td><td class="num">0.00 ± 0.00 ms</td><td class="num">0.2 [0.2, 0.3] ms</td><td class="num">0.25 ms</td><td class="num">0.4 / 0.5 ms</td></tr>
+        <tr><td><code>v4-15bit-cascade</code></td><td>Desktop Host</td><td class="num">89</td><td class="num">30</td><td class="num">40.32 ± 7.35 ms</td><td class="num">10.7 [10.4, 10.9] ms</td><td class="num">10.92 ms</td><td class="num">14.31 / 16.21 ms</td></tr>
+        <tr><td><code>v5-bilinear-exact</code></td><td>Desktop Host</td><td class="num">294</td><td class="num">60</td><td class="num">127.30 ± 23.53 ms</td><td class="num">27.5 [24.2, 30.0] ms</td><td class="num">28.65 ms</td><td class="num">43.18 / 49.21 ms</td></tr>
+        <tr><td><code>v6-tensor-bilinear</code></td><td>Desktop Host</td><td class="num">150</td><td class="num">27</td><td class="num">110.54 ± 47.60 ms</td><td class="num">11.85 [10.8, 12.9] ms</td><td class="num">12.21 ms</td><td class="num">17.11 / 19.50 ms</td></tr>
+        <tr><td><strong><code>v7-tensor-compact</code></strong></td><td><strong>Desktop Host</strong></td><td class="num"><strong>108</strong></td><td class="num"><strong>19</strong></td><td class="num"><strong>70.74 ± 24.45 ms</strong></td><td class="num"><strong>5.8 [5.6, 6.2] ms</strong></td><td class="num"><strong>6.17 ms</strong></td><td class="num"><strong>9.20 / 10.21 ms</strong></td></tr>
+        <tr><td><code>low-power</code></td><td><em>Desktop Proxy Only</em></td><td class="num">27</td><td class="num">3</td><td class="num">35.62 ± 16.29 ms</td><td class="num">0.7 [0.6, 0.8] ms</td><td class="num">0.65 ms</td><td class="num">1.2 / 1.4 ms</td></tr>
+        <tr><td><code>android-tbdr</code></td><td><em>Desktop Proxy Only</em></td><td class="num">27</td><td class="num">3</td><td class="num">20.46 ± 8.17 ms</td><td class="num">0.3 [0.2, 0.3] ms</td><td class="num">0.26 ms</td><td class="num">0.5 / 0.7 ms</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Tier 4：官方 Apple Newsroom WWDC25 iOS 26 实图对照</h2>
+    <p>通过 <code>node scripts/fetch-ios26-refs.mjs &amp;&amp; npm run bench:ios26</code> 可本地复现 8 张官方 2× Apple Newsroom iOS 26 截图与 Windows Edge 实时渲染的并排视觉检验。对照揭示了 Chromium 嵌套 <code>backdrop-filter</code> 隔离限制（Dock 内图标应使用非嵌套通透镜面高光层）与亮色金属描边等真实差距。</p>
+    <table>
+      <thead>
+        <tr><th>对照场景（分布统计，非像素对齐 SSIM）</th><th>来源</th><th class="num">Mean Luma</th><th class="num">P98 Luma</th><th class="num">Peak Luma</th><th class="num">Mean H-Grad</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Phone Light Mode Tab Bar + Search</td><td>Apple Newsroom 2×</td><td class="num">0.7957</td><td class="num">0.9765</td><td class="num">0.9966</td><td class="num">0.0082</td></tr>
+        <tr><td>Phone Light Mode Tab Bar + Search</td><td>liquid-glass-kit v7.1.0</td><td class="num">0.9146</td><td class="num">1.0000</td><td class="num">1.0000</td><td class="num">0.0105</td></tr>
+        <tr><td>Home Screen Clear Search + Dock</td><td>Apple Newsroom 2×</td><td class="num">0.4154</td><td class="num">0.8672</td><td class="num">1.0000</td><td class="num">0.0048</td></tr>
+        <tr><td>Home Screen Clear Search + Dock</td><td>liquid-glass-kit v7.1.0</td><td class="num">0.5782</td><td class="num">0.8557</td><td class="num">1.0000</td><td class="num">0.0045</td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top: 28px; color: var(--muted); font-size: 13px;">完整 6 场景指标表、Leave-One-Out 消融表、全部 16 篇带 DOI/URL 参考文献请查阅 <a href="./docs/technical-report-v8.md"><code>docs/technical-report-v8.md</code></a>；长期博士课题规划请查阅 <a href="./docs/phd-research-proposal.md"><code>docs/phd-research-proposal.md</code></a>。</p>
+  </main>
+</body>
+</html>

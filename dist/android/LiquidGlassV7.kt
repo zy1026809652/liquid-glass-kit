@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Single-source-of-truth v7.0.0 LAW presets & Monet HCT palettes (matched to dist/presets-v7.json).
+ * Single-source-of-truth v7.1.0 presets & static Monet-inspired palettes (matched to dist/presets-v7.json).
  */
 data class LiquidGlassV7Config(
     val cornerRadius: Dp = 24.dp,

@@ -1,7 +1,7 @@
 /* ============================================================================
- * liquid-glass-kit.css v7.0.0 — Pure Liquid Glass (Universal 8-Stack Edition)
- * Built for Windows Chrome/Edge (Blink + Skia), Android TBDR & Monet HCT.
- * Zero-dependency companion for liquid-glass-kit.js v7.0.0.
+ * liquid-glass-kit.css v7.1.0 — Pure Liquid Glass (Universal 8-Stack Edition)
+ * Built for Windows Chrome/Edge (Blink + Skia), Android TBDR & Monet Palettes.
+ * Zero-dependency companion for liquid-glass-kit.js v7.1.0.
  * ========================================================================== */
 
 :root {
@@ -229,7 +229,7 @@ html.lgk-active .lgk-scroll-edge-bottom {
   box-shadow: var(--lgk-shadow-light);
 }
 
-/* v7.0 Apple iOS 26/27 Scene & HIG Interactive Control Classes */
+/* v7.1 Apple iOS 26/27 Scene & HIG Interactive Control Classes */
 .lgk-navbar {
   border-radius: 999px;
   padding: 10px 18px;
@@ -302,7 +302,7 @@ html.lgk-active .lgk-scroll-edge-bottom {
   box-shadow: var(--lgk-shadow-light);
 }
 
-/* v7.0 Monet Perceptual Harmony Palettes */
+/* v7.1 Static Monet-Inspired Tints */
 [data-lg-monet="glacial"]   { --lgk-tint-dark: rgba(14, 34, 58, 0.24); --lgk-tint-dark-regular: rgba(14, 34, 58, 0.28); --lgk-tint-light: rgba(219, 238, 255, 0.28); --lgk-tint-light-regular: rgba(219, 238, 255, 0.34); }
 [data-lg-monet="twilight"]  { --lgk-tint-dark: rgba(34, 22, 58, 0.26); --lgk-tint-dark-regular: rgba(34, 22, 58, 0.30); --lgk-tint-light: rgba(237, 228, 255, 0.28); --lgk-tint-light-regular: rgba(237, 228, 255, 0.34); }
 [data-lg-monet="botanical"] { --lgk-tint-dark: rgba(14, 40, 34, 0.26); --lgk-tint-dark-regular: rgba(14, 40, 34, 0.30); --lgk-tint-light: rgba(216, 245, 232, 0.28); --lgk-tint-light-regular: rgba(216, 245, 232, 0.34); }

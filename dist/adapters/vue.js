@@ -1,5 +1,5 @@
 /**
- * liquid-glass-kit v6.0.0 — Zero-Dependency Vue 3 Adapter
+ * liquid-glass-kit v7.1.0 — Zero-Dependency Vue 3 Adapter
  * Provides a custom directive (`v-liquid-glass`), plugin, and `<LiquidGlass>` component.
  */
 import { h, ref, onMounted, onUpdated, onBeforeUnmount } from 'vue';
@@ -36,13 +36,15 @@ export const LiquidGlass = {
   },
   setup(props, { slots, attrs }) {
     const elRef = ref(null);
-    const getPresetClass = (preset) =>
-      preset === 'lens' ? 'lgk-lens' :
-      preset === 'regular' ? 'lgk-regular' :
-      preset === 'clear' ? 'lgk-clear' :
-      preset === 'dock' ? 'lgk-dock' :
-      preset === 'card' ? 'lgk-card' :
-      'lgk-pill';
+    const PRESET_CLASSES = {
+      pill: 'lgk-pill', clear: 'lgk-clear', prism: 'lgk-pill', regular: 'lgk-regular',
+      dock: 'lgk-dock', bar: 'lgk-regular', lens: 'lgk-lens', card: 'lgk-card',
+      navbar: 'lgk-navbar', tabdock: 'lgk-tabdock', tile: 'lgk-tile', music: 'lgk-music',
+      notification: 'lgk-notification', sheet: 'lgk-sheet', toggle: 'lgk-toggle',
+      slider: 'lgk-slider', segmented: 'lgk-segmented', search: 'lgk-search',
+      popover: 'lgk-popover', fab: 'lgk-fab', loupe: 'lgk-lens'
+    };
+    const getPresetClass = (preset) => PRESET_CLASSES[preset] || 'lgk-pill';
 
     onMounted(() => {
       if (typeof window !== 'undefined' && elRef.value) {

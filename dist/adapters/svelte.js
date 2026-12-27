@@ -1,5 +1,5 @@
 /**
- * liquid-glass-kit v6.0.0 — Zero-Dependency Svelte 4/5 Action Adapter
+ * liquid-glass-kit v7.1.0 — Zero-Dependency Svelte 4/5 Action Adapter
  * Usage:
  *   import { liquidGlass } from 'liquid-glass-kit/svelte';
  *   <button class="lgk-pill" use:liquidGlass={'pill'}>Explore</button>

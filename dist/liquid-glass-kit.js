@@ -1,20 +1,14 @@
 /*!
- * liquid-glass-kit.js v6.0.0 (Universal Cross-Platform Edition + PhD Monograph)
+ * liquid-glass-kit.js v7.1.0 (Universal Cross-Platform Edition)
  * Windows Chromium (Blink + Skia), Android TBDR / Native AGSL, & Flutter Impeller
  *
- * Seven Original Mathematical & Systems Innovations (see docs/dissertation-v6.md):
- *   Theorem 1: Sub-Pixel Displacement Precision — Jimenez IGN Error Diffusion ('8bit-ign')
- *              & 2x2 Jacobian-Inverted 1-Step Newton-Residual Cascade ('15bit-cascade').
- *   Theorem 2: CIE-Derived 3-Tap Spectral Quadrature ('cie3') + 5-Band Hero Lens Mode ('5band')
- *              — exact unit channel sums, Skia premultiplied-alpha safe (A=1).
- *   Theorem 3: Self-Illuminated Live-Color TIR Rim Caustic Branch.
- *   Theorem 4: Polar-Hermite Apple Continuous Corners (s = 0.528665) + Exponential Diagonal
- *              Normal Blend + cos^6 Dual-Arc Simpson-AA Rim + iOS 27 Dark Edge (0.22).
- *   Theorem 5: Continuous Tone-Coupled Optics (zero concentric dark-trench seam)
- *              + Dual-Platform Hardware Dispatcher ('windows-ultra' | 'windows-balanced' | 'android-tbdr').
- *   Theorem 6: Exact 0-LSB Bilinear Displacement Reconstruction ('bilinear-exact').
- *   Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction ('tensor-bilinear')
- *              via feBlend multiply (31-lambda Cauchy folded into 4 or 9 RGB weight maps).
+ * Technical Architecture (see docs/technical-report-v8.md):
+ *   - Finite-Stencil Chromatic Tensor-Factored Bilinear Spectral Reconstruction ('tensor-bilinear')
+ *     over Skia kNearest via feBlend multiply (0 LSB per-channel accuracy, 31-lambda Cauchy).
+ *   - Frequency-Domain Scattering Cutoff & Active-Tap Pruning ('tensor-compact', default).
+ *   - C^2 Rational-Tail Strictly Monotonic Tone Correction (eliminates dark highlight rollover).
+ *   - Polar-Hermite Continuous Corners (s = 0.528665) + cos^6 Dual-Arc Simpson-AA Rim.
+ *   - C^2 Cubic-Polynomial Smooth-Min SDF (Quilez) + Exact Analytical Spring + WCAG 2.2 Gatekeeper.
  *
  * Zero external dependencies. MIT License.
  */
@@ -29,7 +23,7 @@
 }(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
 
-  var VERSION = '7.0.0';
+  var VERSION = '7.1.0';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var EXCLUDE_SEL = '.CodeMirror, .cm-editor, .monaco-editor, .ace_editor, [data-lg-ignore], [data-liquid-glass-ignore]';
   var VOID_TAGS = { INPUT: 1, IMG: 1, BR: 1, HR: 1, CANVAS: 1, SVG: 1, VIDEO: 1, AUDIO: 1, SELECT: 1, TEXTAREA: 1 };
@@ -224,7 +218,7 @@
       interactive: false,
       fallbackBlur: 14
     },
-    /* --- iOS 26/27 Scene Presets (v7.0) --- */
+    /* --- iOS 26/27 Scene Presets --- */
     navbar: {
       profile: 'ios26', ior: 1.49, bezel: 14, thickness: 0.96, strength: 0.88, depthEffect: 0.0,
       dispersion: 0.026, blur: 7.5, saturate: 1.30, toneStrength: 0.74, tirCaustic: 0.0,
@@ -261,7 +255,7 @@
       rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.08, hairlineDark: 0.22, hairlineLight: 0.22,
       rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: false, fallbackBlur: 16
     },
-    /* --- Interactive Apple HIG Controls (v7.0) --- */
+    /* --- Interactive Apple HIG Controls --- */
     toggle: {
       profile: 'ios26', ior: 1.55, bezel: 12, thickness: 1.12, strength: 0.96, depthEffect: 0.0,
       dispersion: 0.040, blur: 1.2, saturate: 1.46, toneStrength: 0.24, tirCaustic: 0.0,
@@ -308,7 +302,7 @@
     }
   };
 
-  /* 6 Curated Monet Perceptual Harmony Palettes (HCT / Oklch aligned) */
+  /* 6 Curated Static sRGB Harmonic Palettes (Material You Inspired; Lightweight Linear Tint) */
   var MONET_PALETTES = {
     glacial:   { name: 'Glacial',   seed: '#38bdf8', darkTint: 'rgba(14, 34, 58, 0.24)',  lightTint: 'rgba(219, 238, 255, 0.28)', accent: '#38bdf8', glowDark: 'rgba(125, 211, 252, 0.26)', glowLight: 'rgba(56, 189, 248, 0.34)' },
     twilight:  { name: 'Twilight',  seed: '#a855f7', darkTint: 'rgba(34, 22, 58, 0.26)',  lightTint: 'rgba(237, 228, 255, 0.28)', accent: '#c084fc', glowDark: 'rgba(192, 132, 252, 0.26)', glowLight: 'rgba(168, 85, 247, 0.32)' },
@@ -533,7 +527,7 @@
     return { lut: lut, maxDisp: maxAbs };
   }
 
-  /* Theorem 8 (v7.0): C^2-Matched Rational-Tail Strictly Monotonic Tone Operator.
+  /* C^2-Matched Rational-Tail Strictly Monotonic Tone Operator.
      Eliminates v6.0's 2 dark-mode highlight-rollover inversions at L > 0.944 while preserving
      exact C^2 continuity at L0 = 0.85, strict monotonicity T'(x) > 0 for all x in (0, 1],
      and closed-form analytical inverse T^{-1}(y). */
@@ -583,7 +577,7 @@
     return vals.join(' ');
   }
 
-  /* Theorem 4 (v3.2): Exact Polar-Hermite Apple Continuous Corner SDF
+  /* Exact Polar-Hermite Apple Continuous Corner SDF
      Reverse-engineered from Apple UIBezierPath (s = 0.528665) & unzoid/corners.glsl
      with smooth exponential diagonal normal blending to eliminate 45° creases. */
   var APPLE_SMOOTHING = 0.528665;
@@ -732,11 +726,11 @@
 
     var m1 = makeCanvas();
     var m2 = wide ? makeCanvas() : null;
-    var mF = useCascade ? makeCanvas() : null;   // Fine residual map for Theorem 1 15-bit cascade
+    var mF = useCascade ? makeCanvas() : null;   // Fine residual map for 15-bit cascade
     var mM = needMask ? makeCanvas() : null;     // Two-Zone sharp bevel mask
-    var mT = needTir ? makeCanvas() : null;      // Theorem 3 TIR grazing-angle mask
+    var mT = needTir ? makeCanvas() : null;      // TIR grazing-angle mask
 
-    // Theorem 1: coarse quantum step qc kept safe above Skia sub-1px filter clamp
+    // Coarse quantum step qc kept safe above Skia sub-1px filter clamp
     var scaleC = maxShift * 2;
     var qc = Math.max(0.75, scaleC / 128);
     var scaleF = Math.max(1.5, qc * 2.0);
@@ -828,7 +822,7 @@
       }
     }
 
-    // Theorem 1 (v3.1): True 2x2 Jacobian-Inverted 1-Step Newton Residual Map
+    // 2x2 Jacobian-Inverted 1-Step Newton Residual Map
     // Solving (I + J_Dc) * D_f = D_exact - D_c eliminates steep-slope aliasing in chained Skia passes.
     if (mF && coarseX) {
       var invMs = 1 / Math.max(ms, 1e-4);
@@ -959,7 +953,7 @@
     return canvas.toDataURL('image/png');
   }
 
-  /* Theorem 6: Exact Sub-Pixel Bilinear Warp Reconstruction Over Skia kNearest */
+  /* Sub-Pixel Bilinear Warp Reconstruction Over Skia kNearest */
   function buildBilinearField(w, h, r, opts) {
     var ms = 1; // Bilinear reconstruction requires exact 1:1 CSS-px coordinate alignment
     var mw = w, mh = h;
@@ -1074,7 +1068,7 @@
     };
   }
 
-  /* Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction
+  /* Proposition 1: Finite-Stencil Chromatic Tensor-Factored Bilinear Spectral Reconstruction
      Analytically integrates all 31 Cauchy wavelengths (400..700nm) into RGB weight maps
      multiplied independently per channel via Skia <feBlend mode="multiply"> (0 LSB error!)
      over ONE shared integer anchor displacement map (scaleAnchor <= 220 -> exact kNearest hit). */
@@ -1094,25 +1088,69 @@
     return { rel: rel, wR: wR, wG: wG, wB: wB };
   })();
 
+  var _lrmFloors = new Int16Array(16);
+  var _lrmRems = new Float64Array(16);
+  var _lrmOrder = new Int8Array(16);
+
+  function quantizeLargestRemainder(weights, total) {
+    total = total == null ? 255 : total;
+    var n = weights.length;
+    var wSum = 0;
+    for (var t = 0; t < n; t++) { if (weights[t] > 0) wSum += weights[t]; }
+    var inv = wSum > 1e-12 ? (total / wSum) : 0;
+    var floors = new Int32Array(n);
+    var rems = new Float64Array(n);
+    var order = new Int32Array(n);
+    var sum = 0;
+    for (var t2 = 0; t2 < n; t2++) {
+      var raw = wSum > 1e-12 ? Math.max(0, weights[t2]) * inv : (t2 === 0 ? total : 0);
+      var fl = Math.floor(raw);
+      if (fl > total) fl = total;
+      floors[t2] = fl;
+      rems[t2] = raw - fl;
+      order[t2] = t2;
+      sum += fl;
+    }
+    var rem = total - sum;
+    for (var i = 1; i < n; i++) {
+      var idx = order[i], rVal = rems[idx], j = i - 1;
+      while (j >= 0 && rems[order[j]] < rVal) { order[j + 1] = order[j]; j--; }
+      order[j + 1] = idx;
+    }
+    for (var k = 0; k < rem && k < n; k++) floors[order[k]] += 1;
+    return Array.from(floors);
+  }
+
   function quantizePartitionRGB(weights, nTaps, outMaps, pxOff) {
-    // Strictly enforce sum_{t=0}^{nTaps-1} W_t^(c) === 255 for each channel c in {R, G, B}, A = 255.
+    // True Largest-Remainder Method (Hamilton apportionment):
+    // Floor every tap to floor(255 * W_t^(c)), then add +1 to the (255 - sum) taps
+    // with the largest fractional remainders. Guarantees sum_t W_hat_t^(c) === 255
+    // AND strict per-tap error |W_hat_t^(c)/255 - W_t^(c)| < 1/255.
     for (var c = 0; c < 3; c++) {
-      var sum = 0, bestIdx = 0, bestVal = -1;
+      var wSum = 0;
       for (var t = 0; t < nTaps; t++) {
-        var v = Math.round(weights[t * 3 + c] * 255);
-        if (v < 0) v = 0;
-        if (v > 255) v = 255;
-        outMaps[t].d[pxOff + c] = v;
-        sum += v;
-        if (v > bestVal) { bestVal = v; bestIdx = t; }
+        var wt = weights[t * 3 + c];
+        if (wt > 0) wSum += wt;
       }
-      var diff = 255 - sum;
-      if (diff !== 0) {
-        var fixed = outMaps[bestIdx].d[pxOff + c] + diff;
-        if (fixed < 0) fixed = 0;
-        if (fixed > 255) fixed = 255;
-        outMaps[bestIdx].d[pxOff + c] = fixed;
+      var inv = wSum > 1e-12 ? (255 / wSum) : 0;
+      var sum = 0;
+      for (var t2 = 0; t2 < nTaps; t2++) {
+        var raw = wSum > 1e-12 ? Math.max(0, weights[t2 * 3 + c]) * inv : (t2 === 0 ? 255 : 0);
+        var fl = Math.floor(raw);
+        if (fl > 255) fl = 255;
+        _lrmFloors[t2] = fl;
+        _lrmRems[t2] = raw - fl;
+        _lrmOrder[t2] = t2;
+        sum += fl;
       }
+      var rem = 255 - sum;
+      for (var i = 1; i < nTaps; i++) {
+        var idx = _lrmOrder[i], rVal = _lrmRems[idx], j = i - 1;
+        while (j >= 0 && _lrmRems[_lrmOrder[j]] < rVal) { _lrmOrder[j + 1] = _lrmOrder[j]; j--; }
+        _lrmOrder[j + 1] = idx;
+      }
+      for (var k = 0; k < rem && k < nTaps; k++) _lrmFloors[_lrmOrder[k]] += 1;
+      for (var t3 = 0; t3 < nTaps; t3++) outMaps[t3].d[pxOff + c] = _lrmFloors[t3];
     }
     for (var a = 0; a < nTaps; a++) outMaps[a].d[pxOff + 3] = 255;
   }
@@ -1199,7 +1237,7 @@
     }
 
     mF.cx.putImageData(mF.im, 0, 0);
-    // Theorem 9B: Active-Tap Sparse Stencil Pruning (eliminate dead taps where max weight <= 2/255)
+    // Active-Tap Sparse Stencil Pruning (eliminate dead taps where max weight <= 2/255)
     var activeOffsets = [];
     var activeMaps = [];
     var centerIdx = is3x3 ? 4 : 0;
@@ -1258,7 +1296,7 @@
     return n;
   }
 
-  // Theorem 2 spectral band definitions (ALL preserve A=1.0 for Skia premultiplied alpha!)
+  // Spectral band definitions (ALL preserve A=1.0 for Skia premultiplied alpha!)
   function getSpectralBands(mode, disp) {
     if (mode === 'off' || disp <= 0.004) return null;
     if (mode === '5band') {
@@ -1295,14 +1333,14 @@
     var spectralMode = (highQuality && !isAndroid && !isLowPower) ? (opts.spectralMode || state.spectralMode) : 'off';
     var disp = spectralMode !== 'off' ? clamp(opts.dispersion || 0, 0, 0.20) : 0;
     var reqPrec = (isAndroid || isLowPower) ? '8bit-ign' : (opts.precision || state.precision);
-    // Theorem 9A: Frequency-Domain Fourier Blur Cutoff (H(pi) < -30 dB when effBlur >= 3.8px -> 1-pass IGN!)
+    // Frequency-Domain Scattering Cutoff Heuristic (effBlur >= 3.8px -> 1-pass IGN!)
     var fourierCutoff = reqPrec === 'tensor-compact' && effBlur >= 3.8 && opts.preset !== 'lens' && opts.preset !== 'prism';
     var prec = fourierCutoff ? '8bit-ign' : reqPrec;
     if (fourierCutoff) spectralMode = 'off';
     var useTensor = !isAndroid && !isLowPower && (prec === 'tensor-compact' || prec === 'tensor-bilinear') && Math.max(w, h) <= 420;
     var useBilinear = !isAndroid && !isLowPower && prec === 'bilinear-exact' && Math.max(w, h) <= 420;
     var tir = (isAndroid || isLowPower || fourierCutoff) ? 0 : clamp(opts.tirCaustic != null ? opts.tirCaustic : 0, 0, 0.85);
-    // Theorem 5 (v5.0): Frosted surfaces apply continuous uniform frost (no un-blurred bevel cliff!)
+    // Frosted surfaces apply continuous uniform frost (no un-blurred bevel cliff!)
     var twoZone = false;
     var toneWeight = clamp((opts.toneStrength != null ? opts.toneStrength : 0.4) * lerp(0.08, 1.15, clarity), 0, 1);
     var satVal = clamp((opts.saturate || 1.35) * lerp(1.08, 0.94, clarity), 0.9, 2.0);
@@ -1327,7 +1365,7 @@
     });
 
     if (useTensor) {
-      // Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction (0 LSB error!)
+      // Proposition 1: Chromatic Tensor-Factored Bilinear Spectral Reconstruction (0 LSB error!)
       // Integrates ALL 31 Cauchy wavelengths into 4 (2x2) or 9 (3x3) RGB weight maps via feBlend multiply
       var tField = buildBilinearField(w, h, r, Object.assign({}, opts, {
         platform: platform, precision: prec
@@ -1393,7 +1431,7 @@
     }
 
     if (useBilinear) {
-      // Theorem 6: Exact Sub-Pixel Bilinear Warp Reconstruction inside Skia
+      // Sub-Pixel Bilinear Warp Reconstruction inside Skia
       var bilinField = buildBilinearField(w, h, r, Object.assign({}, opts, {
         platform: platform, precision: prec
       }));
@@ -1471,7 +1509,7 @@
     var maps = buildOpticalMaps(w, h, r, Object.assign({}, opts, {
       platform: platform, precision: prec, twoZone: twoZone, tirCaustic: tir, exactMapScale: fourierCutoff && Math.max(w, h) <= 420
     }));
-    // Do NOT blur the displacement map when using 15-bit cascade OR Theorem 9A Fourier-Cutoff
+    // Do NOT blur the displacement map when using 15-bit cascade OR Frequency-Domain Cutoff
     // (frosted Gaussian blur already attenuates Nyquist quantization error by >30 dB without smearing bevel geometry).
     var mapBlur = (maps.fineUrl || fourierCutoff) ? 0 : clamp(opts.mapBlur || 0.9, 0, 3);
 
@@ -1549,7 +1587,7 @@
     }
 
     var baseOut = 'baseOut';
-    // Theorem 5 (v3.1): Continuous Tone-Coupled Optics — eliminate the concentric dark-trench seam
+    // Continuous Tone-Coupled Optics — eliminate the concentric dark-trench seam
     // by applying Apple's quadratic luminance tone curve & vibrancy saturation UNIFORMLY across the
     // entire lens/bevel/core surface (never compositing un-toned bevel over a darkened core!).
     if (twoZone && maps.maskUrl) {
@@ -1569,7 +1607,7 @@
       appendToneAndSat(cur, baseOut);
     }
 
-    // Theorem 3: Self-Illuminated Live-Color TIR Rim Caustic Branch
+    // Self-Illuminated Live-Color TIR Rim Caustic Branch
     if (maps.tirMaskUrl && tir > 0.01) {
       var knee = buildTirKneeTable();
       var kct = svgEl('feComponentTransfer', { in: 'sharpRefract', result: 'tirHot' }, filter);
@@ -2109,7 +2147,7 @@
   function setLightAngle(rad) { if (isFinite(rad)) { state.lightAngle = rad; refreshAll(true); } }
   function setExcludeSelector(sel) { if (typeof sel === 'string' && sel.trim()) EXCLUDE_SEL = sel; }
 
-  /* ------------------- Theorem 10: C^2 Cubic Smooth-Min & Fusion API --- */
+  /* ------------------- Quilez C^2 Cubic Smooth-Min & Fusion API -------- */
   function sminCubic(a, b, k) {
     if (k <= 1e-6) return Math.min(a, b);
     var h = Math.max(k - Math.abs(a - b), 0) / k;
@@ -2128,7 +2166,7 @@
     return { d: d, nx: nx / len, ny: ny / len, blend: h };
   }
 
-  /* ------------------- Theorem 11: WCAG 2.2 Gatekeeper & Monet HCT ---- */
+  /* ------------------- WCAG 2.2 Gatekeeper & Static Monet Tints -------- */
   function srgbLuminance(rgb) {
     var ch = function (v) {
       var s = clamp(v / 255, 0, 1);
@@ -2224,36 +2262,80 @@
     return setMonetPalette(deriveMonetFromSeed(hex));
   }
 
-  /* ------------------- Theorem 11B: Interruptible Apple Spring Solver -- */
+  /* Exact Closed-Form Analytical Damped Harmonic Oscillator (WWDC18 Spring).
+     Unconditionally stable for ALL finite dt > 0 across underdamped (zeta < 1),
+     critically damped (zeta = 1), and overdamped (zeta > 1) regimes.
+     - dt <= 0 is a strict zero-advancement no-op.
+     - Non-finite inputs (NaN / null / Infinity) are safely sanitized.
+     - Optional `maxDt` defaults to Infinity (no silent dt truncation). */
   function createSpring(opts) {
     opts = opts || {};
-    var value = isFinite(opts.value) ? opts.value : 0;
-    var target = isFinite(opts.target) ? opts.target : value;
-    var velocity = isFinite(opts.velocity) ? opts.velocity : 0;
-    var dampingRatio = clamp(opts.dampingRatio != null ? opts.dampingRatio : 1.0, 0.25, 2.0);
-    var response = clamp(opts.response != null ? opts.response : 0.38, 0.08, 2.0);
+    var value = Number.isFinite(opts.value) ? opts.value : 0;
+    var target = Number.isFinite(opts.target) ? opts.target : value;
+    var velocity = Number.isFinite(opts.velocity) ? opts.velocity : 0;
+    var zeta = clamp(Number.isFinite(opts.dampingRatio) ? opts.dampingRatio : 1.0, 0.25, 2.0);
+    var response = clamp(Number.isFinite(opts.response) ? opts.response : 0.38, 0.08, 2.0);
+    var maxDt = (Number.isFinite(opts.maxDt) && opts.maxDt > 0) ? opts.maxDt : Infinity;
     var wn = (2 * Math.PI) / response;
-    var stiffness = wn * wn;
-    var damping = 2 * dampingRatio * wn;
-    var eps = opts.precision || 1e-4;
+    var eps = (Number.isFinite(opts.precision) && opts.precision > 0) ? opts.precision : 1e-4;
 
     return {
       step: function (dt) {
-        var h = clamp(dt || (1 / 60), 0.001, 0.05);
-        // Semi-implicit Euler sub-stepping (4 substeps => unconditionally stable & exact velocity continuity)
-        var sub = h * 0.25;
-        for (var i = 0; i < 4; i++) {
-          var force = -stiffness * (value - target) - damping * velocity;
-          velocity += force * sub;
-          value += velocity * sub;
+        var h = (dt === undefined) ? (1 / 60) : (Number.isFinite(dt) ? dt : 0);
+        if (h <= 0) {
+          var settled0 = Math.abs(value - target) < eps && Math.abs(velocity) < eps;
+          return { value: value, velocity: velocity, settled: settled0 };
         }
-        var settled = Math.abs(value - target) < eps && Math.abs(velocity) < eps;
+        if (h > maxDt) h = maxDt;
+        var x0 = value - target;
+        var v0 = velocity;
+        var x1, v1;
+        if (Math.abs(zeta - 1.0) < 1e-6) {
+          // Critically damped: x(t) = (x0 + (v0 + wn*x0)*t) * exp(-wn*t)
+          var eC = Math.exp(-wn * h);
+          if (eC === 0) {
+            x1 = 0; v1 = 0;
+          } else {
+            var c2 = v0 + wn * x0;
+            x1 = (x0 + c2 * h) * eC;
+            v1 = (c2 - wn * (x0 + c2 * h)) * eC;
+          }
+        } else if (zeta < 1.0) {
+          // Underdamped
+          var eU = Math.exp(-zeta * wn * h);
+          if (eU === 0) {
+            x1 = 0; v1 = 0;
+          } else {
+            var wd = wn * Math.sqrt(1 - zeta * zeta);
+            var cosT = Math.cos(wd * h), sinT = Math.sin(wd * h);
+            var B = (v0 + zeta * wn * x0) / wd;
+            x1 = eU * (x0 * cosT + B * sinT);
+            v1 = eU * ((B * wd - zeta * wn * x0) * cosT - (x0 * wd + zeta * wn * B) * sinT);
+          }
+        } else {
+          // Overdamped
+          var sq = Math.sqrt(zeta * zeta - 1);
+          var r1 = -wn * (zeta - sq);
+          var r2 = -wn * (zeta + sq);
+          var e1 = Math.exp(r1 * h), e2 = Math.exp(r2 * h);
+          if (e1 === 0 && e2 === 0) {
+            x1 = 0; v1 = 0;
+          } else {
+            var A = (v0 - r2 * x0) / (r1 - r2);
+            var C = x0 - A;
+            x1 = (e1 === 0 ? 0 : A * e1) + (e2 === 0 ? 0 : C * e2);
+            v1 = (e1 === 0 ? 0 : A * r1 * e1) + (e2 === 0 ? 0 : C * r2 * e2);
+          }
+        }
+        value = target + x1;
+        velocity = v1;
+        var settled = Math.abs(x1) < eps && Math.abs(velocity) < eps;
         if (settled) { value = target; velocity = 0; }
         return { value: value, velocity: velocity, settled: settled };
       },
       setTarget: function (nextTarget, nextVel) {
-        target = nextTarget;
-        if (isFinite(nextVel)) velocity = nextVel;
+        if (Number.isFinite(nextTarget)) target = nextTarget;
+        if (Number.isFinite(nextVel)) velocity = nextVel;
       },
       getState: function () { return { value: value, target: target, velocity: velocity }; }
     };
@@ -2372,6 +2454,7 @@
     buildOpticalMaps: buildOpticalMaps,
     buildRimSpecularURL: buildRimSpecularURL,
     evalMonotonicTone: evalMonotonicTone,
-    buildToneTable: buildToneTable
+    buildToneTable: buildToneTable,
+    quantizeLargestRemainder: quantizeLargestRemainder
   };
 }));

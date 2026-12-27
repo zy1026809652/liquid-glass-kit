@@ -44,8 +44,8 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`liquid-glass-kit v6.0.0 demo server: http://127.0.0.1:${PORT}/`);
-  console.log(`  Live Lab:    http://127.0.0.1:${PORT}/demo-v6-phd.html`);
-  console.log(`  Thesis HTML: http://127.0.0.1:${PORT}/thesis-v6.html`);
-  console.log(`  Starter:     http://127.0.0.1:${PORT}/examples/vanilla-cdn.html`);
+  console.log(`liquid-glass-kit v7.1.0 demo server: http://127.0.0.1:${PORT}/`);
+  console.log(`  Live Lab:         http://127.0.0.1:${PORT}/demo-v7-phd.html`);
+  console.log(`  Technical Report: http://127.0.0.1:${PORT}/technical-report.html`);
+  console.log(`  Starter:          http://127.0.0.1:${PORT}/examples/vanilla-cdn.html`);
 });

@@ -1,9 +1,9 @@
 // liquid_glass_v7.frag — Flutter 3.24+ Impeller LIVE ImageFilter.shader Fragment Shader
-// Synced 1:1 to liquid-glass-kit v7.0.0 LAW:
-//   - Theorem 4: Polar-Hermite Apple Continuous Corners (s = 0.528665) + cos^6 Dual-Arc Rim
-//   - Theorem 7: 11-tap Cauchy Spectral Dispersion (400..700nm)
-//   - Theorem 8: Strictly Monotonic C^2-Matched Rational-Tail Tone Operator (0 highlight rollover!)
-//   - Theorem 11: Monet HCT Surface Tint + WCAG-safe Vibrancy
+// Synced 1:1 to liquid-glass-kit v7.1.0:
+//   - Polar-Hermite Apple Continuous Corners (s = 0.528665) + cos^6 Dual-Arc Rim
+//   - 11-tap Cauchy Spectral Dispersion (400..700nm)
+//   - Strictly Monotonic C^2-Matched Rational-Tail Tone Operator (0 highlight rollover)
+//   - Static Monet-Inspired Surface Tint + WCAG-safe Vibrancy
 #version 460 core
 #include <flutter/runtime_effect.glsl>
 
@@ -78,7 +78,7 @@ vec3 sdAppleRect(vec2 p, vec2 hw, float r, float bezel) {
   return vec3(edge, (q.x > q.y ? 1.0 : e) * invL * sg.x, (q.x > q.y ? e : 1.0) * invL * sg.y);
 }
 
-// Theorem 8: Strictly Monotonic C^2-Matched Rational-Tail Tone Operator
+// Strictly Monotonic C^2-Matched Rational-Tail Tone Operator
 float evalMonotonicTone(float x, float dark, float toneW) {
   float gamma = mix(1.40, 0.80, dark);
   float lift  = mix(128.0 / 255.0, 30.0 / 255.0, dark);

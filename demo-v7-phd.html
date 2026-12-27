@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>liquid-glass-kit v7.0.0 — PhD Research &amp; 8-Stack Interactive Lab</title>
+  <title>liquid-glass-kit v7.1.0 — Developer Optics Lab &amp; 8-Stack Code Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230ea5e9'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./dist/liquid-glass-kit.css" />
   <style>
     :root {
@@ -185,53 +186,55 @@
   <header class="topbar lgk-navbar" data-liquid-glass="navbar">
     <div class="topbar-left">
       <strong>liquid-glass-kit</strong>
-      <span class="badge">v7.0.0 PhD Edition</span>
+      <span class="badge">v7.1.0 Developer Lab</span>
       <span class="hud" id="hudText">Booting&hellip;</span>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
+      <a class="chip-btn" href="./index.html" style="text-decoration:none;">体验主页</a>
       <button class="chip-btn" id="btnTheme">切换亮/暗色</button>
-      <a class="chip-btn" href="./thesis-v7.html" style="text-decoration:none;">博士论文 HTML</a>
-      <a class="chip-btn" href="./docs/dissertation-v7.md" style="text-decoration:none;">Markdown 全本</a>
+      <a class="chip-btn" href="./technical-report.html" style="text-decoration:none;">技术报告 HTML</a>
+      <a class="chip-btn" href="./docs/technical-report-v8.md" style="text-decoration:none;">Markdown 全本</a>
+      <a class="chip-btn" href="./docs/phd-research-proposal.md" style="text-decoration:none;">博士课题构想</a>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Apple iOS 26/27 Pure Liquid Glass v7.0.0</h1>
+      <h1>liquid-glass-kit v7.1.0 — Developer Optics Lab</h1>
       <p>
-        零依赖跨平台光学液态玻璃引擎与博士级科研基准：结合 <strong>Theorem 7（0-LSB 31 波长张量双线性）</strong>、
-        <strong>Theorem 8（C² 严格单调色调映射，0 高光反转）</strong>、
-        <strong>Theorem 9（频域傅里叶截断，2.9× 帧时间提速）</strong>、
-        <strong>Theorem 10（C² 三次平滑最小 Metaball 液态融合）</strong> 与
-        <strong>Theorem 11（WCAG 2.2 自动对比度守门 + 莫奈配色 + 可打断弹簧）</strong>。
+        零依赖跨平台物理折射液态玻璃引擎开发者实验台：集成 <strong>Proposition 1（0-LSB 31 波长有限模板张量双线性 + 真正最大余数法量化）</strong>、
+        <strong>频域散射截断启发式（<code>effBlur &ge; 3.8 px</code>，无 VSync 中位数 <code>5.8 ms</code>）</strong>、
+        <strong><code>C²</code> 严格单调色调修正（0 / 40,008 反转）</strong>、
+        <strong>Quilez <code>C²</code> 三次平滑最小 WebGL2 液态融合</strong> 与
+        <strong>WCAG 2.2 对比度守门 + 无条件稳定解析弹簧</strong>。
       </p>
       <div class="metrics-grid">
         <div class="lgk-card metric-card" data-liquid-glass="card">
-          <div class="metric-val">0.9957</div>
-          <div class="metric-lbl">Windows Mean SSIM (6-Scene)</div>
+          <div class="metric-val">0.9989 / 43.44 dB</div>
+          <div class="metric-lbl">WebGL2 Cross-Val (11×11 SSIM / PSNR)</div>
         </div>
         <div class="lgk-card metric-card" data-liquid-glass="card">
-          <div class="metric-val">43.26 dB</div>
-          <div class="metric-lbl">Windows Mean PSNR (+2.03 dB vs v6)</div>
+          <div class="metric-val">5.8 ms (4.74×)</div>
+          <div class="metric-lbl">VSync-Off Scroll P50 [5.6, 6.2] vs v5</div>
         </div>
         <div class="lgk-card metric-card" data-liquid-glass="card">
-          <div class="metric-val">6.2 ms</div>
-          <div class="metric-lbl">v7 Scroll rAF p50 (2.9× faster vs v6)</div>
+          <div class="metric-val">0.9957 / 0.9952</div>
+          <div class="metric-lbl">Internal Ref SSIM (5 Win / All 6)</div>
+        </div>
+        <div class="lgk-card metric-card" data-liquid-glass="card">
+          <div class="metric-val">0 / 10,004</div>
+          <div class="metric-lbl">Largest-Remainder Bound Violations</div>
         </div>
         <div class="lgk-card metric-card" data-liquid-glass="card">
           <div class="metric-val">0 / 40,008</div>
-          <div class="metric-lbl">Theorem 8 Tone Inversions (PASS)</div>
-        </div>
-        <div class="lgk-card metric-card" data-liquid-glass="card">
-          <div class="metric-val">0.9924</div>
-          <div class="metric-lbl">Android TBDR SSIM (6.1 ms p50)</div>
+          <div class="metric-lbl">Monotonic Tone Inversions (PASS)</div>
         </div>
       </div>
     </section>
 
     <!-- Global Controls + Monet + WCAG Gatekeeper -->
     <section class="lgk-regular panel" data-liquid-glass="regular">
-      <h2>全局光学控制台 · 莫奈高级配色 · WCAG 2.2 实时守门</h2>
+      <h2>全局光学控制台 · 静态莫奈配色 · WCAG 2.2 实时守门</h2>
       <div class="ctrl-row">
         <label>清晰度 Clarity
           <input id="claritySlider" type="range" min="0" max="1" step="0.02" value="0.42" />
@@ -239,19 +242,19 @@
         </label>
         <label>精度管线
           <select id="precisionSelect">
-            <option value="tensor-compact" selected>v7 tensor-compact (Theorem 7+9, 6.2ms)</option>
-            <option value="tensor-bilinear">v6 tensor-bilinear (Theorem 7)</option>
-            <option value="bilinear-exact">v5 bilinear-exact (Theorem 6)</option>
-            <option value="15bit-cascade">v4 15bit-cascade (Theorem 1)</option>
+            <option value="tensor-compact" selected>v7 tensor-compact (Default, 5.8ms P50)</option>
+            <option value="tensor-bilinear">v6 tensor-bilinear (11.85ms P50)</option>
+            <option value="bilinear-exact">v5 bilinear-exact (27.5ms P50)</option>
+            <option value="15bit-cascade">v4 15bit-cascade (10.7ms P50)</option>
             <option value="8bit-ign">v3 8bit-ign (Low-Power)</option>
           </select>
         </label>
         <label>硬件档位
           <select id="platformSelect">
-            <option value="windows-balanced" selected>Windows Balanced (Theorem 9)</option>
+            <option value="windows-balanced" selected>Windows Balanced (tensor-compact)</option>
             <option value="windows-ultra">Windows Ultra</option>
-            <option value="windows-low-power">Low-Power iGPU (i5-6300U, ≤6.1ms)</option>
-            <option value="android-tbdr">Android TBDR (6.1ms)</option>
+            <option value="windows-low-power">Low-Power Profile (3-disp, Desktop Proxy)</option>
+            <option value="android-tbdr">Android TBDR Profile (3-disp, Desktop Proxy)</option>
           </select>
         </label>
       </div>
@@ -272,18 +275,18 @@
 
     <!-- Side-by-Side Pipeline Comparison -->
     <section class="lgk-card panel" data-liquid-glass="card">
-      <h2>一键并排对比：CSS 原生模糊 vs v4 vs v6 vs v7 (Theorem 7+8+9)</h2>
+      <h2>一键并排对比：CSS 原生模糊 vs v4 vs v6 vs v7 (v7.1.0 无 VSync 实测)</h2>
       <div class="compare-stage">
         <div class="cmp-box cmp-css">CSS Blur Only<small>0 disp · 无折射无色散</small></div>
-        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="15bit-cascade">v4 15bit-cascade<small>SSIM 0.9774 · 12.1 ms</small></div>
-        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="tensor-bilinear">v6 Tensor-Bilinear<small>SSIM 0.9957 · 18.1 ms</small></div>
-        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="tensor-compact">v7 Tensor-Compact<small>SSIM 0.9957 · 6.2 ms (2.9×)</small></div>
+        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="15bit-cascade">v4 15bit-cascade<small>SSIM 0.9774 · 10.7 ms P50</small></div>
+        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="tensor-bilinear">v6 Tensor-Bilinear<small>SSIM 0.9957 · 11.85 ms P50</small></div>
+        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="tensor-compact">v7 Tensor-Compact<small>SSIM 0.9957 · 5.8 ms (2.04×)</small></div>
       </div>
     </section>
 
-    <!-- Theorem 10: Live WebGL2 C^2 Cubic-Smin Metaball Morphing -->
+    <!-- Live WebGL2 Quilez C^2 Cubic-Smin Metaball Morphing -->
     <section class="lgk-card panel" data-liquid-glass="card">
-      <h2>Theorem 10 实时液态融合（Apple GlassEffectContainer · C² Cubic Smooth-Min WebGL2）</h2>
+      <h2>实时液态融合（Quilez C² Cubic Smooth-Min · WebGL2）</h2>
       <div class="ctrl-row">
         <label>融合半径 smoothK
           <input id="smoothKSlider" type="range" min="0" max="64" step="1" value="34" />
@@ -299,10 +302,10 @@
 
     <!-- Draggable Convex Optical Lens -->
     <section class="lgk-card panel" data-liquid-glass="card">
-      <h2>Theorem 7 31-λ 凸透镜与可打断弹簧拖拽（S3 SSIM 0.9981 · 42.79 dB）</h2>
+      <h2>Proposition 1 31-λ 凸透镜与精确解析弹簧拖拽（WebGL2 跨引擎 0.9989 · 43.44 dB）</h2>
       <div class="lens-stage" id="lensStage">
         <div class="lens-copy">
-          <strong>拖拽右侧凸透镜</strong>滑过此网格与文字区域，观察边缘连续 Snell 折射、31 波长 Cauchy 色散（400–700 nm 折叠入 9 张 RGB 权重图）以及释放后 Apple WWDC18 临界阻尼弹簧的零跳变回弹。
+          <strong>拖拽右侧凸透镜</strong>滑过此网格与文字区域，观察边缘连续 Snell 折射、31 波长 Cauchy 色散（400–700 nm 折叠入 9 张 RGB 权重图）以及释放后闭式解析阻尼弹簧的零跳变回弹。
         </div>
         <div id="dragLens" class="lgk-lens" data-liquid-glass="lens">Drag Lens</div>
       </div>
@@ -332,9 +335,10 @@
     </section>
   </main>
 
-  <nav class="floating-dock lgk-tabdock" data-liquid-glass="tabdock" aria-label="v7 Floating Dock">
+  <nav class="floating-dock lgk-tabdock" data-liquid-glass="tabdock" aria-label="v7.1 Floating Dock">
+    <a href="./index.html">体验主页</a>
     <a href="#top">总览</a>
-    <a href="./thesis-v7.html">博士论文</a>
+    <a href="./technical-report.html">技术报告</a>
     <a href="./examples/vanilla-cdn.html">快速模板</a>
     <button id="dockThemeBtn">主题</button>
   </nav>
@@ -462,7 +466,7 @@
     });
     renderCode();
 
-    // 5. Theorem 10: Live WebGL2 C^2 Cubic-Smin Metaball Stage + Theorem 11 Spring
+    // 5. Live WebGL2 Quilez C^2 Cubic-Smin Metaball Stage + Analytical Spring
     const metaCanvas = document.getElementById('metaCanvas');
     const bgCanvas = document.createElement('canvas');
     bgCanvas.width = metaCanvas.width; bgCanvas.height = metaCanvas.height;
@@ -485,7 +489,7 @@
       gpu.setBackdrop(bgCanvas);
       const spX = kit.createSpring({ dampingRatio: 0.82, response: 0.42, value: 408, target: 408 });
       const spY = kit.createSpring({ dampingRatio: 0.82, response: 0.42, value: 140, target: 140 });
-      let dragging = false, smoothK = 38, joined = true;
+      let dragging = false, smoothK = 34, joined = true;
       const pills = [
         { cx: 408, cy: 140, hw: 84, hh: 36, r: 36, bezel: 16, strength: 1.0, dispersion: 0.048 },
         { cx: 560, cy: 140, hw: 84, hh: 36, r: 36, bezel: 16, strength: 1.0, dispersion: 0.048 }
