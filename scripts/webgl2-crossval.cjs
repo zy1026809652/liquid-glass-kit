@@ -11,6 +11,8 @@ const http = require('http');
 const zlib = require('zlib');
 const { chromium } = require('playwright');
 
+const LiquidGlassKit = require('../dist/liquid-glass-kit.js');
+
 const KIT_DIR = path.resolve(__dirname, '..');
 function resolveChromiumLaunch(extraArgs = ['--no-sandbox', '--enable-webgl', '--ignore-gpu-blocklist']) {
   const candidates = [
@@ -106,18 +108,23 @@ function checkWWDC25Invariants() {
   // 4. iOS 27 dark edge independence (nonzero under peak highlight)
   const darkEdgeUnderPeak = 0.22;
 
-  // 5. Clarity tone-curve monotonicity across clarity in [0, 1]
+  // 5. Clarity tone-curve monotonicity across clarity in [0, 1] (testing real v7.0 Theorem 8 operator on both dark & light!)
   let inversions = 0;
-  for (let c = 0; c <= 10; c++) {
-    const w = c / 10;
-    let prev = -1;
-    for (let i = 0; i <= 32; i++) {
-      const x = i / 32;
-      const L = Math.pow(x, 0.80);
-      const mapped = Math.min(1, Math.max(0, 30 / 255 + L * (0.68 - 0.36 * L)));
-      const y = x + (mapped - x) * w;
-      if (y < prev - 1e-6) inversions++;
-      prev = y;
+  let minPositiveSlope = Infinity;
+  for (const theme of ['dark', 'light']) {
+    for (let c = 0; c <= 10; c++) {
+      const w = c / 10;
+      let prev = -1;
+      for (let i = 0; i <= 64; i++) {
+        const x = i / 64;
+        const y = LiquidGlassKit.evalMonotonicTone(x, theme, w);
+        if (i > 0) {
+          const dy = y - prev;
+          if (dy <= 0) inversions++;
+          if (dy < minPositiveSlope) minPositiveSlope = dy;
+        }
+        prev = y;
+      }
     }
   }
 
@@ -126,7 +133,12 @@ function checkWWDC25Invariants() {
     specularLobeFwhmDeg: { value: fwhmDeg, target: '53.0° ± 1.5° (cap158-left, exact n=6 is 54.03°)', pass: Math.abs(fwhmDeg - 53.0) <= 1.5 },
     adaptiveShadowRatio: { value: shadowRatio, target: '4.98× (4.0% → 19.9%)', pass: Math.abs(shadowRatio - 4.98) < 0.05 },
     ios27DarkEdgeIndependence: { value: darkEdgeUnderPeak, target: '0.22 > 0 under peak', pass: darkEdgeUnderPeak > 0 },
-    clarityToneMonotonicity: { inversions, target: '0 inversions (dark gain=0.68 vs 2*curve=0.72 has 2 highlight-rollover pts at L>0.944)', pass: inversions === 0 }
+    clarityToneMonotonicity: {
+      inversions,
+      minDeltaY: +minPositiveSlope.toFixed(6),
+      target: '0 inversions across 1408 dark+light tone evaluations (Theorem 8 C2 rational-tail)',
+      pass: inversions === 0
+    }
   };
 }
 

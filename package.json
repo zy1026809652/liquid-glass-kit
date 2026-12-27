@@ -1,7 +1,7 @@
 {
   "name": "liquid-glass-kit",
-  "version": "6.0.0",
-  "description": "Universal cross-platform Apple iOS 26/27 Liquid Glass engine featuring Theorem 7 Chromatic Tensor-Factored Bilinear Spectral Reconstruction (0 LSB error, 41.23 dB PSNR, 0.9950 MS-SSIM, 3.0x faster than v5.0). Zero dependencies across Web, React, Vue 3, Svelte 4/5, Android AGSL/Compose, and Flutter Impeller.",
+  "version": "7.0.0",
+  "description": "Universal cross-platform Apple iOS 26/27 Pure Liquid Glass v7.0.0 engine featuring Theorems 7-12 (0 LSB Chromatic Tensor Reconstruction, C^2 Strictly Monotonic Tone Mapping, Fourier Blur Cutoff 2.9x speedup, C^2 Cubic-Smin Metaball Fusion, Monet HCT & WCAG 2.2 Gatekeeper). Zero dependencies across Vanilla Web, React, Vue 3, Svelte 4/5, Web Components, Tailwind CSS, WebGL2 GPU, Android AGSL/Compose, and Flutter Impeller.",
   "main": "./dist/liquid-glass-kit.js",
   "module": "./dist/liquid-glass-kit.esm.mjs",
   "types": "./types/index.d.ts",
@@ -12,6 +12,10 @@
       "require": "./dist/liquid-glass-kit.js"
     },
     "./css": "./dist/liquid-glass-kit.css",
+    "./gpu": {
+      "types": "./types/gpu.d.ts",
+      "import": "./dist/liquid-glass-gpu.mjs"
+    },
     "./react": {
       "types": "./types/react.d.ts",
       "import": "./dist/adapters/react.mjs",
@@ -27,10 +31,21 @@
       "import": "./dist/adapters/svelte.mjs",
       "default": "./dist/adapters/svelte.js"
     },
-    "./presets": "./dist/presets-v6.json"
+    "./web-component": {
+      "types": "./types/web-component.d.ts",
+      "import": "./dist/adapters/web-component.mjs"
+    },
+    "./tailwind": {
+      "types": "./types/tailwind.d.ts",
+      "require": "./dist/adapters/tailwind.cjs",
+      "default": "./dist/adapters/tailwind.cjs"
+    },
+    "./presets": "./dist/presets-v7.json",
+    "./presets-v6": "./dist/presets-v6.json"
   },
   "sideEffects": [
-    "./dist/liquid-glass-kit.css"
+    "./dist/liquid-glass-kit.css",
+    "./dist/adapters/web-component.mjs"
   ],
   "peerDependencies": {
     "react": ">=18.0.0",
@@ -47,7 +62,8 @@
     "demo": "node scripts/serve-demo.mjs",
     "bench:oracle": "node scripts/rsi-oracle-eval.cjs",
     "bench:ablation": "node scripts/phd-ablation-bench.cjs",
-    "bench:crossval": "node scripts/webgl2-crossval.cjs"
+    "bench:crossval": "node scripts/webgl2-crossval.cjs",
+    "bench:theorems": "node scripts/verify-v7-theorems.mjs"
   },
   "files": [
     "dist",
@@ -65,14 +81,20 @@
     "glassmorphism",
     "refraction",
     "dispersion",
+    "metaball",
+    "monet",
+    "wcag",
     "svg-filter",
     "skia",
+    "webgl2",
     "chromium",
     "android-agsl",
     "flutter-impeller",
     "react",
     "vue",
     "svelte",
+    "web-components",
+    "tailwind",
     "agent-skill"
   ],
   "license": "MIT",

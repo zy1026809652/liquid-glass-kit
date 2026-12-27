@@ -1,11 +1,12 @@
 /*!
- * liquid-glass-kit.esm.mjs v6.0.0 (Universal Cross-Platform Edition)
- * Zero-dependency ESM wrapper re-exporting the CJS/UMD core.
+ * liquid-glass-kit.esm.mjs v7.0.0 (Universal 8-Stack Edition)
+ * Zero-dependency ESM wrapper re-exporting all v7.0.0 core symbols.
  */
 import LiquidGlassKit from './liquid-glass-kit.js';
 
 export const version = LiquidGlassKit.version;
 export const PRESETS = LiquidGlassKit.PRESETS;
+export const MONET_PALETTES = LiquidGlassKit.MONET_PALETTES;
 export const mount = LiquidGlassKit.mount;
 export const unmount = LiquidGlassKit.unmount;
 export const update = LiquidGlassKit.update;
@@ -22,6 +23,16 @@ export const setTirCaustic = LiquidGlassKit.setTirCaustic;
 export const setWideGamutSafe = LiquidGlassKit.setWideGamutSafe;
 export const setLightAngle = LiquidGlassKit.setLightAngle;
 export const setExcludeSelector = LiquidGlassKit.setExcludeSelector;
+export const setMonetPalette = LiquidGlassKit.setMonetPalette;
+export const setMonetSeed = LiquidGlassKit.setMonetSeed;
+export const deriveMonetFromSeed = LiquidGlassKit.deriveMonetFromSeed;
+export const sminCubic = LiquidGlassKit.sminCubic;
+export const sminCubicGrad = LiquidGlassKit.sminCubicGrad;
+export const srgbLuminance = LiquidGlassKit.srgbLuminance;
+export const wcagContrastRatio = LiquidGlassKit.wcagContrastRatio;
+export const ensureWCAGContrast = LiquidGlassKit.ensureWCAGContrast;
+export const createSpring = LiquidGlassKit.createSpring;
+export const mountContainer = LiquidGlassKit.mountContainer;
 export const enableScrollAdapt = LiquidGlassKit.enableScrollAdapt;
 export const mountScrollEdge = LiquidGlassKit.mountScrollEdge;
 export const runOpticalMetrology = LiquidGlassKit.runOpticalMetrology;
@@ -30,6 +41,8 @@ export const getStats = LiquidGlassKit.getStats;
 export const computeProfileLUT = LiquidGlassKit.computeProfileLUT;
 export const buildOpticalMaps = LiquidGlassKit.buildOpticalMaps;
 export const buildRimSpecularURL = LiquidGlassKit.buildRimSpecularURL;
+export const evalMonotonicTone = LiquidGlassKit.evalMonotonicTone;
+export const buildToneTable = LiquidGlassKit.buildToneTable;
 
 export { LiquidGlassKit };
 export default LiquidGlassKit;

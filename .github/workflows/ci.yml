@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  smoke-test:
+  verify:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -17,3 +17,4 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm test
+      - run: npm run bench:theorems

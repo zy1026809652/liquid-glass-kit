@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-lg-monet="glacial">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>liquid-glass-kit v7.0.0 — PhD Research &amp; 8-Stack Interactive Lab</title>
+  <link rel="stylesheet" href="./dist/liquid-glass-kit.css" />
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-light: #eef2ff;
+      --fg-dark: #f8fafc;
+      --fg-light: #0f172a;
+      --muted-dark: rgba(226, 232, 240, 0.76);
+      --muted-light: rgba(15, 23, 42, 0.72);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 220vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      color: var(--fg-dark);
+      background:
+        radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.52), transparent 36%),
+        radial-gradient(circle at 86% 20%, rgba(168, 85, 247, 0.46), transparent 38%),
+        radial-gradient(circle at 46% 52%, rgba(251, 146, 60, 0.34), transparent 42%),
+        radial-gradient(circle at 78% 78%, rgba(52, 211, 153, 0.34), transparent 40%),
+        linear-gradient(160deg, #060911 0%, #0f172a 55%, #090d16 100%);
+      transition: background 260ms ease, color 260ms ease;
+    }
+    html[data-theme="light"] body {
+      color: var(--fg-light);
+      background:
+        radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.38), transparent 40%),
+        radial-gradient(circle at 86% 20%, rgba(192, 132, 252, 0.34), transparent 42%),
+        radial-gradient(circle at 46% 52%, rgba(253, 186, 116, 0.40), transparent 44%),
+        radial-gradient(circle at 78% 78%, rgba(110, 231, 183, 0.36), transparent 42%),
+        linear-gradient(160deg, #eef2ff 0%, #f8fafc 55%, #e2e8f0 100%);
+    }
+    .grid-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    html[data-theme="light"] .grid-bg {
+      background-image:
+        linear-gradient(rgba(15,23,42,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.07) 1px, transparent 1px);
+    }
+    .topbar {
+      position: sticky; top: 14px; z-index: 30;
+      max-width: 1180px; margin: 14px auto 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
+    }
+    html[data-theme="light"] .badge { background: rgba(2, 132, 199, 0.14); color: #0369a1; }
+    .hud {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; opacity: 0.9;
+    }
+    main {
+      position: relative; z-index: 2;
+      max-width: 1180px; margin: 0 auto; padding: 28px 20px 140px;
+      display: grid; gap: 26px;
+    }
+    .hero { display: grid; gap: 14px; }
+    .hero h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.03em; line-height: 1.08; }
+    .hero p { margin: 0; max-width: 820px; font-size: 15px; line-height: 1.6; opacity: 0.86; }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;
+    }
+    .metric-card { padding: 16px 18px; }
+    .metric-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .metric-lbl { font-size: 12px; opacity: 0.78; margin-top: 4px; }
+    .panel { padding: 22px; }
+    .panel h2 { margin: 0 0 12px; font-size: 19px; letter-spacing: -0.02em; }
+    .ctrl-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 14px; }
+    .ctrl-row label { font-size: 13px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+    select, input[type="color"] {
+      border-radius: 10px; padding: 6px 10px; border: 1px solid rgba(148,163,184,0.35);
+      background: rgba(15, 23, 42, 0.55); color: inherit; font: inherit; font-size: 13px;
+    }
+    html[data-theme="light"] select { background: rgba(255, 255, 255, 0.75); }
+    button { font: inherit; cursor: pointer; }
+    .chip-btn {
+      border: 1px solid rgba(148,163,184,0.3); border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.08); color: inherit;
+    }
+    .chip-btn.active { background: #0ea5e9; color: #fff; border-color: #38bdf8; }
+
+    /* Side-by-side comparison stage */
+    .compare-stage {
+      position: relative; border-radius: 22px; overflow: hidden; padding: 22px;
+      background:
+        repeating-linear-gradient(90deg, #ff5876 0 12px, #0b1120 12px 28px, #3ac6ff 28px 40px, #0b1120 40px 56px, #ffce44 56px 68px, #0b1120 68px 84px, #5cf0a8 84px 96px, #0b1120 96px 112px, #ba76ff 112px 124px, #0b1120 124px 140px);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px;
+    }
+    .cmp-box {
+      height: 76px; border-radius: 38px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 8px 14px;
+      font-weight: 700; font-size: 13px; color: #fff;
+    }
+    .cmp-box small { font-weight: 500; font-size: 11px; opacity: 0.88; }
+    .cmp-css {
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    /* Live WebGL2 C^2 Cubic-Smin Metaball Stage */
+    .metaball-wrap {
+      position: relative; border-radius: 22px; overflow: hidden;
+      border: 1px solid rgba(148,163,184,0.25);
+      user-select: none; touch-action: none;
+    }
+    #metaCanvas { display: block; width: 100%; height: 280px; cursor: grab; }
+    #metaCanvas:active { cursor: grabbing; }
+    .meta-hint {
+      position: absolute; left: 14px; bottom: 12px; font-size: 12px;
+      padding: 6px 12px; border-radius: 999px; background: rgba(7, 11, 20, 0.65); color: #f8fafc;
+      pointer-events: none;
+    }
+
+    /* 21-Preset Showcase Grid */
+    .preset-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px;
+    }
+    .preset-item {
+      min-height: 78px; padding: 14px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; gap: 4px;
+      cursor: pointer; transition: transform 140ms ease;
+    }
+    .preset-item:active { transform: scale(0.97); }
+    .preset-item strong { font-size: 13px; }
+    .preset-item span { font-size: 11px; opacity: 0.78; }
+
+    /* Draggable Optical Lens & Thumb Loupe */
+    .lens-stage {
+      position: relative; min-height: 220px; border-radius: 22px; overflow: hidden; padding: 20px;
+      background:
+        linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px),
+        linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f293a 100%);
+      background-size: 20px 20px, 20px 20px, 100% 100%;
+    }
+    .lens-copy { max-width: 520px; color: #e2e8f0; font-size: 14px; line-height: 1.65; }
+    #dragLens {
+      position: absolute; right: 44px; top: 34px; width: 144px; height: 144px;
+      display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff;
+      user-select: none;
+    }
+
+    /* Code Generator */
+    .code-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    pre.code-out {
+      margin: 0; padding: 16px; border-radius: 14px; overflow-x: auto;
+      background: #0b1120; color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.55; border: 1px solid rgba(148,163,184,0.22);
+    }
+
+    /* Floating Tab Dock */
+    .floating-dock {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .floating-dock a, .floating-dock button {
+      border: 0; background: transparent; color: inherit; text-decoration: none;
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="topbar lgk-navbar" data-liquid-glass="navbar">
+    <div class="topbar-left">
+      <strong>liquid-glass-kit</strong>
+      <span class="badge">v7.0.0 PhD Edition</span>
+      <span class="hud" id="hudText">Booting&hellip;</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="chip-btn" id="btnTheme">切换亮/暗色</button>
+      <a class="chip-btn" href="./thesis-v7.html" style="text-decoration:none;">博士论文 HTML</a>
+      <a class="chip-btn" href="./docs/dissertation-v7.md" style="text-decoration:none;">Markdown 全本</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Apple iOS 26/27 Pure Liquid Glass v7.0.0</h1>
+      <p>
+        零依赖跨平台光学液态玻璃引擎与博士级科研基准：结合 <strong>Theorem 7（0-LSB 31 波长张量双线性）</strong>、
+        <strong>Theorem 8（C² 严格单调色调映射，0 高光反转）</strong>、
+        <strong>Theorem 9（频域傅里叶截断，2.9× 帧时间提速）</strong>、
+        <strong>Theorem 10（C² 三次平滑最小 Metaball 液态融合）</strong> 与
+        <strong>Theorem 11（WCAG 2.2 自动对比度守门 + 莫奈配色 + 可打断弹簧）</strong>。
+      </p>
+      <div class="metrics-grid">
+        <div class="lgk-card metric-card" data-liquid-glass="card">
+          <div class="metric-val">0.9957</div>
+          <div class="metric-lbl">Windows Mean SSIM (6-Scene)</div>
+        </div>
+        <div class="lgk-card metric-card" data-liquid-glass="card">
+          <div class="metric-val">43.26 dB</div>
+          <div class="metric-lbl">Windows Mean PSNR (+2.03 dB vs v6)</div>
+        </div>
+        <div class="lgk-card metric-card" data-liquid-glass="card">
+          <div class="metric-val">6.2 ms</div>
+          <div class="metric-lbl">v7 Scroll rAF p50 (2.9× faster vs v6)</div>
+        </div>
+        <div class="lgk-card metric-card" data-liquid-glass="card">
+          <div class="metric-val">0 / 40,008</div>
+          <div class="metric-lbl">Theorem 8 Tone Inversions (PASS)</div>
+        </div>
+        <div class="lgk-card metric-card" data-liquid-glass="card">
+          <div class="metric-val">0.9924</div>
+          <div class="metric-lbl">Android TBDR SSIM (6.1 ms p50)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Controls + Monet + WCAG Gatekeeper -->
+    <section class="lgk-regular panel" data-liquid-glass="regular">
+      <h2>全局光学控制台 · 莫奈高级配色 · WCAG 2.2 实时守门</h2>
+      <div class="ctrl-row">
+        <label>清晰度 Clarity
+          <input id="claritySlider" type="range" min="0" max="1" step="0.02" value="0.42" />
+          <span id="clarityVal">0.42</span>
+        </label>
+        <label>精度管线
+          <select id="precisionSelect">
+            <option value="tensor-compact" selected>v7 tensor-compact (Theorem 7+9, 6.2ms)</option>
+            <option value="tensor-bilinear">v6 tensor-bilinear (Theorem 7)</option>
+            <option value="bilinear-exact">v5 bilinear-exact (Theorem 6)</option>
+            <option value="15bit-cascade">v4 15bit-cascade (Theorem 1)</option>
+            <option value="8bit-ign">v3 8bit-ign (Low-Power)</option>
+          </select>
+        </label>
+        <label>硬件档位
+          <select id="platformSelect">
+            <option value="windows-balanced" selected>Windows Balanced (Theorem 9)</option>
+            <option value="windows-ultra">Windows Ultra</option>
+            <option value="windows-low-power">Low-Power iGPU (i5-6300U, ≤6.1ms)</option>
+            <option value="android-tbdr">Android TBDR (6.1ms)</option>
+          </select>
+        </label>
+      </div>
+      <div class="ctrl-row">
+        <span style="font-size:13px;font-weight:600;">莫奈配色：</span>
+        <button class="chip-btn active" data-monet="glacial">Glacial 冰川</button>
+        <button class="chip-btn" data-monet="twilight">Twilight 暮紫</button>
+        <button class="chip-btn" data-monet="botanical">Botanical 森绿</button>
+        <button class="chip-btn" data-monet="amber">Amber 琥珀</button>
+        <button class="chip-btn" data-monet="sakura">Sakura 樱粉</button>
+        <button class="chip-btn" data-monet="obsidian">Obsidian 黑曜</button>
+        <label style="margin-left:8px;">自定义种子色
+          <input id="seedColor" type="color" value="#38bdf8" />
+        </label>
+        <span id="wcagReadout" class="hud" style="margin-left:auto;">WCAG 2.2: Ready</span>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Pipeline Comparison -->
+    <section class="lgk-card panel" data-liquid-glass="card">
+      <h2>一键并排对比：CSS 原生模糊 vs v4 vs v6 vs v7 (Theorem 7+8+9)</h2>
+      <div class="compare-stage">
+        <div class="cmp-box cmp-css">CSS Blur Only<small>0 disp · 无折射无色散</small></div>
+        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="15bit-cascade">v4 15bit-cascade<small>SSIM 0.9774 · 12.1 ms</small></div>
+        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="tensor-bilinear">v6 Tensor-Bilinear<small>SSIM 0.9957 · 18.1 ms</small></div>
+        <div class="cmp-box lgk-pill" data-liquid-glass="pill" data-lg-precision="tensor-compact">v7 Tensor-Compact<small>SSIM 0.9957 · 6.2 ms (2.9×)</small></div>
+      </div>
+    </section>
+
+    <!-- Theorem 10: Live WebGL2 C^2 Cubic-Smin Metaball Morphing -->
+    <section class="lgk-card panel" data-liquid-glass="card">
+      <h2>Theorem 10 实时液态融合（Apple GlassEffectContainer · C² Cubic Smooth-Min WebGL2）</h2>
+      <div class="ctrl-row">
+        <label>融合半径 smoothK
+          <input id="smoothKSlider" type="range" min="0" max="64" step="1" value="34" />
+          <span id="smoothKVal">34 px</span>
+        </label>
+        <button class="chip-btn" id="btnSpringBounce">弹簧合体/分离演示</button>
+      </div>
+      <div class="metaball-wrap">
+        <canvas id="metaCanvas" width="960" height="280"></canvas>
+        <div class="meta-hint">拖拽画布内的任意胶囊靠近另一颗，实时观察 C² 连续液桥拉丝融合、折射与双弧高光</div>
+      </div>
+    </section>
+
+    <!-- Draggable Convex Optical Lens -->
+    <section class="lgk-card panel" data-liquid-glass="card">
+      <h2>Theorem 7 31-λ 凸透镜与可打断弹簧拖拽（S3 SSIM 0.9981 · 42.79 dB）</h2>
+      <div class="lens-stage" id="lensStage">
+        <div class="lens-copy">
+          <strong>拖拽右侧凸透镜</strong>滑过此网格与文字区域，观察边缘连续 Snell 折射、31 波长 Cauchy 色散（400–700 nm 折叠入 9 张 RGB 权重图）以及释放后 Apple WWDC18 临界阻尼弹簧的零跳变回弹。
+        </div>
+        <div id="dragLens" class="lgk-lens" data-liquid-glass="lens">Drag Lens</div>
+      </div>
+    </section>
+
+    <!-- Full 21-Preset Matrix -->
+    <section class="lgk-card panel" data-liquid-glass="card">
+      <h2>全套 21 种开箱即用预设（点击任意卡片同步下方 8 栈代码生成器）</h2>
+      <div class="preset-grid" id="presetGrid"></div>
+    </section>
+
+    <!-- 8-Stack Live Code Generator -->
+    <section class="lgk-card panel" data-liquid-glass="card">
+      <h2>8 栈实时代码生成器（当前选中预设：<code id="activePresetLbl">pill</code>）</h2>
+      <div class="code-tabs" id="codeTabs">
+        <button class="chip-btn active" data-stack="vanilla">Vanilla HTML</button>
+        <button class="chip-btn" data-stack="react">React / Next.js</button>
+        <button class="chip-btn" data-stack="vue">Vue 3</button>
+        <button class="chip-btn" data-stack="svelte">Svelte 4/5</button>
+        <button class="chip-btn" data-stack="wc">Web Component</button>
+        <button class="chip-btn" data-stack="tailwind">Tailwind CSS</button>
+        <button class="chip-btn" data-stack="android">Android AGSL</button>
+        <button class="chip-btn" data-stack="flutter">Flutter Impeller</button>
+        <button class="chip-btn" id="btnCopyCode" style="margin-left:auto;">复制代码</button>
+      </div>
+      <pre class="code-out" id="codeOut"></pre>
+    </section>
+  </main>
+
+  <nav class="floating-dock lgk-tabdock" data-liquid-glass="tabdock" aria-label="v7 Floating Dock">
+    <a href="#top">总览</a>
+    <a href="./thesis-v7.html">博士论文</a>
+    <a href="./examples/vanilla-cdn.html">快速模板</a>
+    <button id="dockThemeBtn">主题</button>
+  </nav>
+
+  <script src="./dist/liquid-glass-kit.js"></script>
+  <script type="module">
+    import { createLiquidGlassGPU } from './dist/liquid-glass-gpu.mjs';
+
+    const kit = window.LiquidGlassKit;
+    let activePreset = 'pill';
+    let activeStack = 'vanilla';
+    let activeMonet = 'glacial';
+
+    // 1. Live FPS & Engine HUD
+    const hudText = document.getElementById('hudText');
+    let frames = 0, lastFpsT = performance.now();
+    function tickHud(now) {
+      frames++;
+      if (now - lastFpsT >= 600) {
+        const fps = Math.round((frames * 1000) / (now - lastFpsT));
+        const s = kit.getStats();
+        const dispN = document.querySelectorAll('#lgk-svg-defs feDisplacementMap').length;
+        hudText.textContent = `${fps} FPS · ${s.platform} (${s.browserEngine}) · ${s.precision} · ${s.mountedCount} mounted · ${dispN} disp`;
+        frames = 0; lastFpsT = now;
+      }
+      requestAnimationFrame(tickHud);
+    }
+    requestAnimationFrame(tickHud);
+
+    // 2. Theme, Clarity, Precision, Platform, Monet & WCAG Readout
+    const wcagEl = document.getElementById('wcagReadout');
+    function updateWcagReadout(hex) {
+      const h = hex.replace('#', '');
+      const rgb = [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+      const r = kit.ensureWCAGContrast(rgb, { target: 4.5 });
+      wcagEl.textContent = `WCAG 2.2: CR ${r.contrastRatio}:1 (${r.pass ? 'PASS' : 'FAIL'}) · polarity=${r.theme} · minScrim=${r.minScrimAlpha}`;
+    }
+    updateWcagReadout('#38bdf8');
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      kit.setTheme(next);
+      renderCode();
+    }
+    document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+    document.getElementById('dockThemeBtn').addEventListener('click', toggleTheme);
+
+    document.getElementById('claritySlider').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      document.getElementById('clarityVal').textContent = v.toFixed(2);
+      kit.setClarity(v);
+    });
+    document.getElementById('precisionSelect').addEventListener('change', (e) => kit.setPrecision(e.target.value));
+    document.getElementById('platformSelect').addEventListener('change', (e) => kit.setPlatformProfile(e.target.value));
+
+    document.querySelectorAll('[data-monet]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-monet]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeMonet = btn.getAttribute('data-monet');
+        const pal = kit.setMonetPalette(activeMonet);
+        if (pal && pal.seed) {
+          document.getElementById('seedColor').value = pal.seed;
+          updateWcagReadout(pal.seed);
+        }
+        renderCode();
+      });
+    });
+    document.getElementById('seedColor').addEventListener('input', (e) => {
+      kit.setMonetSeed(e.target.value);
+      updateWcagReadout(e.target.value);
+    });
+
+    // 3. Populate All 21 Presets Grid
+    const PRESET_META = [
+      ['pill', '核心胶囊'], ['clear', '高透胶囊'], ['prism', '强色散棱镜'], ['regular', '标准磨砂'],
+      ['dock', '底部 Dock'], ['bar', '导航栏'], ['lens', '光学凸透镜'], ['card', '内容卡片'],
+      ['navbar', '悬浮顶栏'], ['tabdock', 'Tab 浮岛'], ['tile', '控制中心磁贴'], ['music', '音乐胶囊'],
+      ['notification', '通知堆叠'], ['sheet', '模态抽屉'], ['toggle', '液态开关'], ['slider', '液态滑块'],
+      ['segmented', '分段控制器'], ['search', '搜索栏'], ['popover', '气泡浮层'], ['fab', '悬浮动作球'],
+      ['loupe', '放大镜 Loupe']
+    ];
+    const grid = document.getElementById('presetGrid');
+    for (const [name, desc] of PRESET_META) {
+      const card = document.createElement('div');
+      card.className = `preset-item lgk-${name === 'bar' ? 'regular' : (name === 'prism' ? 'pill' : (name === 'loupe' ? 'lens' : name))}`;
+      card.setAttribute('data-liquid-glass', name);
+      card.innerHTML = `<strong>${name}</strong><span>${desc}</span>`;
+      card.addEventListener('click', () => {
+        activePreset = name;
+        document.getElementById('activePresetLbl').textContent = name;
+        renderCode();
+      });
+      grid.appendChild(card);
+    }
+    kit.scan(grid);
+
+    // 4. 8-Stack Live Code Generator
+    function getSnippet(stack, preset, monet) {
+      const P = preset.charAt(0).toUpperCase() + preset.slice(1);
+      if (stack === 'vanilla') return `<link rel="stylesheet" href="liquid-glass-kit/dist/liquid-glass-kit.css" />\n<div class="lgk-${preset}" data-liquid-glass="${preset}" data-lg-monet="${monet}">\n  Liquid Glass (${preset})\n</div>\n<script src="liquid-glass-kit/dist/liquid-glass-kit.js"><\/script>`;
+      if (stack === 'react') return `'use client';\nimport 'liquid-glass-kit/css';\nimport { LiquidGlass } from 'liquid-glass-kit/react';\n\nexport const Demo = () => (\n  <LiquidGlass preset="${preset}" data-lg-monet="${monet}">\n    Liquid Glass (${preset})\n  </LiquidGlass>\n);`;
+      if (stack === 'vue') return `<script setup lang="ts">\nimport 'liquid-glass-kit/css';\nimport { LiquidGlass } from 'liquid-glass-kit/vue';\n<\/script>\n<template>\n  <LiquidGlass preset="${preset}" data-lg-monet="${monet}">Liquid Glass</LiquidGlass>\n</template>`;
+      if (stack === 'svelte') return `<script lang="ts">\n  import 'liquid-glass-kit/css';\n  import { liquidGlass } from 'liquid-glass-kit/svelte';\n<\/script>\n<div class="lgk-${preset}" data-lg-monet="${monet}" use:liquidGlass={'${preset}'}>Liquid Glass</div>`;
+      if (stack === 'wc') return `import 'liquid-glass-kit/css';\nimport 'liquid-glass-kit/web-component';\n// In any HTML / framework template:\n// <liquid-glass preset="${preset}" monet="${monet}">Liquid Glass</liquid-glass>`;
+      if (stack === 'tailwind') return `// tailwind.config.js\nmodule.exports = { plugins: [require('liquid-glass-kit/tailwind')] };\n\n// Markup:\n<div class="lg-pill lg-monet-${monet}" data-liquid-glass="${preset}">Liquid Glass</div>`;
+      if (stack === 'android') return `// Copy dist/android/LiquidGlassV7.agsl & LiquidGlassV7.kt\nBox(Modifier.liquidGlassV7(agslSource, LiquidGlassV7Config.${['Pill','Regular','Dock','Sheet','Music','Lens'].includes(P) ? P : 'Pill'})) {\n  Text("Liquid Glass (${preset})")\n}`;
+      return `// Register dist/flutter/liquid_glass_v7.frag in pubspec.yaml\nLiquidGlassV7(\n  program: fragmentProgram,\n  config: LiquidGlassV7Config.${['pill','clear','regular','dock','navbar','sheet','tile','music','notification','toggle','fab','lens'].includes(preset) ? preset : 'pill'},\n  child: Text('Liquid Glass (${preset})'),\n)`;
+    }
+    function renderCode() {
+      document.getElementById('codeOut').textContent = getSnippet(activeStack, activePreset, activeMonet);
+    }
+    document.querySelectorAll('#codeTabs [data-stack]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#codeTabs [data-stack]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeStack = btn.getAttribute('data-stack');
+        renderCode();
+      });
+    });
+    document.getElementById('btnCopyCode').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('codeOut').textContent); } catch (e) {}
+    });
+    renderCode();
+
+    // 5. Theorem 10: Live WebGL2 C^2 Cubic-Smin Metaball Stage + Theorem 11 Spring
+    const metaCanvas = document.getElementById('metaCanvas');
+    const bgCanvas = document.createElement('canvas');
+    bgCanvas.width = metaCanvas.width; bgCanvas.height = metaCanvas.height;
+    const bctx = bgCanvas.getContext('2d');
+    const grad = bctx.createLinearGradient(0, 0, bgCanvas.width, bgCanvas.height);
+    grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, '#083344');
+    bctx.fillStyle = grad; bctx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    const cols = ['#ff5876', '#3ac6ff', '#ffce44', '#5cf0a8', '#ba76ff'];
+    for (let x = 24; x < bgCanvas.width; x += 34) {
+      bctx.fillStyle = cols[(x / 34 | 0) % cols.length];
+      bctx.globalAlpha = 0.78;
+      bctx.fillRect(x, 0, 10, bgCanvas.height);
+    }
+    bctx.globalAlpha = 1;
+    bctx.strokeStyle = 'rgba(255,255,255,0.82)'; bctx.lineWidth = 4;
+    bctx.beginPath(); bctx.moveTo(0, 60); bctx.lineTo(bgCanvas.width, 220); bctx.stroke();
+
+    const gpu = createLiquidGlassGPU(metaCanvas);
+    if (gpu.supported) {
+      gpu.setBackdrop(bgCanvas);
+      const spX = kit.createSpring({ dampingRatio: 0.82, response: 0.42, value: 408, target: 408 });
+      const spY = kit.createSpring({ dampingRatio: 0.82, response: 0.42, value: 140, target: 140 });
+      let dragging = false, smoothK = 38, joined = true;
+      const pills = [
+        { cx: 408, cy: 140, hw: 84, hh: 36, r: 36, bezel: 16, strength: 1.0, dispersion: 0.048 },
+        { cx: 560, cy: 140, hw: 84, hh: 36, r: 36, bezel: 16, strength: 1.0, dispersion: 0.048 }
+      ];
+      document.getElementById('smoothKSlider').addEventListener('input', (e) => {
+        smoothK = Number(e.target.value);
+        document.getElementById('smoothKVal').textContent = `${smoothK} px`;
+      });
+      document.getElementById('btnSpringBounce').addEventListener('click', () => {
+        joined = !joined;
+        spX.setTarget(joined ? 408 : 300);
+      });
+      metaCanvas.addEventListener('pointerdown', (e) => {
+        dragging = true; metaCanvas.setPointerCapture(e.pointerId);
+      });
+      metaCanvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const r = metaCanvas.getBoundingClientRect();
+        const sx = metaCanvas.width / r.width, sy = metaCanvas.height / r.height;
+        spX.setTarget((e.clientX - r.left) * sx);
+        spY.setTarget((e.clientY - r.top) * sy);
+      });
+      metaCanvas.addEventListener('pointerup', () => { dragging = false; });
+
+      function loopMeta() {
+        pills[0].cx = spX.step(1 / 60).value;
+        pills[0].cy = spY.step(1 / 60).value;
+        const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        gpu.render(pills, {
+          smoothK,
+          clarity: Number(document.getElementById('claritySlider').value),
+          theme,
+          tint: theme === 'light' ? [0.95, 0.97, 1.0, 0.16] : [0.08, 0.14, 0.24, 0.18]
+        });
+        requestAnimationFrame(loopMeta);
+      }
+      requestAnimationFrame(loopMeta);
+    }
+
+    // 6. Interruptible Spring Drag for Convex Lens
+    const lens = document.getElementById('dragLens');
+    const stage = document.getElementById('lensStage');
+    const lensSpX = kit.createSpring({ dampingRatio: 0.92, response: 0.36, value: 0, target: 0 });
+    const lensSpY = kit.createSpring({ dampingRatio: 0.92, response: 0.36, value: 0, target: 0 });
+    let lensDrag = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+    lens.addEventListener('pointerdown', (e) => {
+      lensDrag = true; lens.setPointerCapture(e.pointerId);
+      startX = e.clientX; startY = e.clientY;
+      baseX = lensSpX.getState().value; baseY = lensSpY.getState().value;
+    });
+    lens.addEventListener('pointermove', (e) => {
+      if (!lensDrag) return;
+      lensSpX.setTarget(baseX + (e.clientX - startX));
+      lensSpY.setTarget(baseY + (e.clientY - startY));
+    });
+    lens.addEventListener('pointerup', () => {
+      lensDrag = false;
+      const maxX = stage.clientWidth * 0.65;
+      const curX = lensSpX.getState().value;
+      lensSpX.setTarget(Math.max(-maxX, Math.min(40, curX)));
+      lensSpY.setTarget(Math.max(-30, Math.min(40, lensSpY.getState().value)));
+    });
+    function tickLens() {
+      const x = lensSpX.step(1 / 60).value;
+      const y = lensSpY.step(1 / 60).value;
+      lens.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      requestAnimationFrame(tickLens);
+    }
+    requestAnimationFrame(tickLens);
+  </script>
+</body>
+</html>

@@ -26,7 +26,7 @@ function resolveChromiumLaunch(extraArgs = ['--no-sandbox', '--enable-webgl', '-
   return found ? { executablePath: found, headless: true, args: extraArgs } : { headless: true, args: extraArgs };
 }
 
-const OUT_JSON = path.join(KIT_DIR, 'bench-out', 'phd-ablation-v6.json');
+const OUT_JSON = path.join(KIT_DIR, 'bench-out', 'phd-ablation-v7.json');
 
 async function benchRuntime() {
   const mime = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html' };
@@ -70,7 +70,9 @@ async function benchRuntime() {
       { id: 'android-tbdr', setup: () => { LiquidGlassKit.setPlatformProfile('android-tbdr'); LiquidGlassKit.mount(document.getElementById('b1'), 'pill'); LiquidGlassKit.mount(document.getElementById('b2'), 'lens'); LiquidGlassKit.mount(document.getElementById('b3'), 'card'); } },
       { id: 'v4-15bit-cascade', setup: () => { LiquidGlassKit.setPlatformProfile('windows-balanced'); LiquidGlassKit.setPrecision('15bit-cascade'); LiquidGlassKit.mount(document.getElementById('b1'), Object.assign({}, LiquidGlassKit.PRESETS.pill, { precision: '15bit-cascade' })); LiquidGlassKit.mount(document.getElementById('b2'), Object.assign({}, LiquidGlassKit.PRESETS.lens, { precision: '15bit-cascade' })); LiquidGlassKit.mount(document.getElementById('b3'), Object.assign({}, LiquidGlassKit.PRESETS.card, { precision: '15bit-cascade' })); } },
       { id: 'v5-bilinear-exact', setup: () => { LiquidGlassKit.setPlatformProfile('windows-balanced'); LiquidGlassKit.setPrecision('bilinear-exact'); LiquidGlassKit.mount(document.getElementById('b1'), Object.assign({}, LiquidGlassKit.PRESETS.pill, { precision: 'bilinear-exact' })); LiquidGlassKit.mount(document.getElementById('b2'), Object.assign({}, LiquidGlassKit.PRESETS.lens, { precision: 'bilinear-exact' })); LiquidGlassKit.mount(document.getElementById('b3'), Object.assign({}, LiquidGlassKit.PRESETS.card, { precision: 'bilinear-exact' })); } },
-      { id: 'v6-tensor-bilinear', setup: () => { LiquidGlassKit.setPlatformProfile('windows-balanced'); LiquidGlassKit.setPrecision('tensor-bilinear'); LiquidGlassKit.mount(document.getElementById('b1'), 'pill'); LiquidGlassKit.mount(document.getElementById('b2'), 'lens'); LiquidGlassKit.mount(document.getElementById('b3'), 'card'); } }
+      { id: 'v6-tensor-bilinear', setup: () => { LiquidGlassKit.setPlatformProfile('windows-balanced'); LiquidGlassKit.setPrecision('tensor-bilinear'); LiquidGlassKit.mount(document.getElementById('b1'), Object.assign({}, LiquidGlassKit.PRESETS.pill, { precision: 'tensor-bilinear' })); LiquidGlassKit.mount(document.getElementById('b2'), Object.assign({}, LiquidGlassKit.PRESETS.lens, { precision: 'tensor-bilinear' })); LiquidGlassKit.mount(document.getElementById('b3'), Object.assign({}, LiquidGlassKit.PRESETS.card, { precision: 'tensor-bilinear' })); } },
+      { id: 'v7-tensor-compact', setup: () => { LiquidGlassKit.setPlatformProfile('windows-balanced'); LiquidGlassKit.setPrecision('tensor-compact'); LiquidGlassKit.mount(document.getElementById('b1'), 'pill'); LiquidGlassKit.mount(document.getElementById('b2'), 'lens'); LiquidGlassKit.mount(document.getElementById('b3'), 'card'); } },
+      { id: 'v7-low-power', setup: () => { LiquidGlassKit.setPlatformProfile('windows-low-power'); LiquidGlassKit.mount(document.getElementById('b1'), 'pill'); LiquidGlassKit.mount(document.getElementById('b2'), 'lens'); LiquidGlassKit.mount(document.getElementById('b3'), 'card'); } }
     ];
 
     for (const cfg of configs) {
@@ -114,7 +116,21 @@ async function run() {
   console.log('Running Leave-One-Out Ablation Study (S1, S2, S3, S5, S6)...');
   const ablations = {};
   const configs = [
-    ['full_v5_0', null],
+    ['full_v7_0_compact', null],
+    ['v6_tensor_bilinear', {
+      pill: { precision: 'tensor-bilinear' },
+      regular: { precision: 'tensor-bilinear' },
+      lens: { precision: 'tensor-bilinear' },
+      bar: { precision: 'tensor-bilinear' },
+      card: { precision: 'tensor-bilinear' }
+    }],
+    ['v7_low_power_igpu', {
+      pill: { platform: 'windows-low-power' },
+      regular: { platform: 'windows-low-power' },
+      lens: { platform: 'windows-low-power' },
+      bar: { platform: 'windows-low-power' },
+      card: { platform: 'windows-low-power' }
+    }],
     ['wo_theorem6_cascade15', {
       pill: { precision: '15bit-cascade' },
       regular: { precision: '15bit-cascade' },

@@ -8,7 +8,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 
-const EXPECTED_PRESETS = ['pill', 'clear', 'prism', 'regular', 'dock', 'bar', 'lens', 'card'];
+const EXPECTED_PRESETS = [
+  'pill', 'clear', 'prism', 'regular', 'dock', 'bar', 'lens', 'card',
+  'navbar', 'tabdock', 'tile', 'music', 'notification', 'sheet',
+  'toggle', 'slider', 'segmented', 'search', 'popover', 'fab', 'loupe'
+];
+const EXPECTED_MONET = ['glacial', 'twilight', 'botanical', 'amber', 'sakura', 'obsidian'];
 const PRIVATE_PATTERNS = [/Users[\\/]+10268/i, /WorkBuddy/i, /cqFocus/i, /cpp-quest/i, /129\.204/];
 
 function fail(msg) {
@@ -19,30 +24,42 @@ function fail(msg) {
 async function run() {
   // 1. CJS / SSR safety check
   const cjs = require(path.join(ROOT, 'dist', 'liquid-glass-kit.js'));
-  assert.equal(cjs.version, '6.0.0', 'CJS version must be 6.0.0');
+  assert.equal(cjs.version, '7.0.0', 'CJS version must be 7.0.0');
   const stats = cjs.getStats();
   assert.equal(stats.supported, false, 'SSR getStats().supported must be false without DOM');
-  assert.equal(stats.version, '6.0.0', 'SSR getStats().version must be 6.0.0');
+  assert.equal(stats.version, '7.0.0', 'SSR getStats().version must be 7.0.0');
   for (const p of EXPECTED_PRESETS) {
     assert.ok(cjs.PRESETS[p], `Missing preset in CJS: ${p}`);
   }
+  for (const m of EXPECTED_MONET) {
+    assert.ok(cjs.MONET_PALETTES[m], `Missing Monet palette in CJS: ${m}`);
+  }
   assert.equal(typeof cjs.setExcludeSelector, 'function', 'setExcludeSelector must be exported');
-  cjs.setExcludeSelector('.custom-no-glass, [data-lg-ignore]');
-  console.log('PASS: CJS & SSR safety check');
+  assert.equal(typeof cjs.evalMonotonicTone, 'function', 'evalMonotonicTone must be exported');
+  assert.equal(typeof cjs.sminCubicGrad, 'function', 'sminCubicGrad must be exported');
+  assert.equal(typeof cjs.ensureWCAGContrast, 'function', 'ensureWCAGContrast must be exported');
+  assert.equal(typeof cjs.createSpring, 'function', 'createSpring must be exported');
+  console.log('PASS: CJS & SSR safety check (21 presets + 6 Monet palettes + v7 APIs)');
 
-  // 2. ESM import & export parity check
+  // 2. ESM import & 100% export parity check
   const esmUrl = pathToFileURL(path.join(ROOT, 'dist', 'liquid-glass-kit.esm.mjs')).href;
   const esm = await import(esmUrl);
-  assert.equal(esm.default.version, '6.0.0', 'ESM default version must be 6.0.0');
-  assert.equal(esm.version, '6.0.0', 'ESM named version must be 6.0.0');
+  assert.equal(esm.default.version, '7.0.0', 'ESM default version must be 7.0.0');
+  assert.equal(esm.version, '7.0.0', 'ESM named version must be 7.0.0');
   for (const key of Object.keys(cjs)) {
     assert.ok(key in esm, `ESM missing named export: ${key}`);
   }
-  console.log('PASS: ESM import & 100% export parity check');
+  // Check Tailwind plugin CJS
+  const tw = require(path.join(ROOT, 'dist', 'adapters', 'tailwind.cjs'));
+  assert.equal(typeof tw, 'function', 'Tailwind plugin must export a function');
+  // Check GPU module SSR safety
+  const gpuMod = await import(pathToFileURL(path.join(ROOT, 'dist', 'liquid-glass-gpu.mjs')).href);
+  assert.equal(gpuMod.createLiquidGlassGPU(null).supported, false, 'GPU module must gracefully handle SSR');
+  console.log('PASS: ESM, Tailwind & WebGL2 GPU SSR parity check');
 
   // 3. package.json exports & files exist on disk
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '6.0.0', 'package.json version must be 6.0.0');
+  assert.equal(pkg.version, '7.0.0', 'package.json version must be 7.0.0');
   for (const [subpath, target] of Object.entries(pkg.exports)) {
     const targets = typeof target === 'string' ? [target] : Object.values(target);
     for (const t of targets) {
@@ -52,13 +69,13 @@ async function run() {
   }
   console.log('PASS: package.json exports existence check');
 
-  // 4. presets-v6.json validation
-  const presetsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'presets-v6.json'), 'utf8'));
-  assert.equal(presetsJson.version, '6.0.0', 'presets-v6.json version must be 6.0.0');
+  // 4. presets-v7.json validation
+  const presetsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'presets-v7.json'), 'utf8'));
+  assert.equal(presetsJson.version, '7.0.0', 'presets-v7.json version must be 7.0.0');
   for (const p of EXPECTED_PRESETS) {
-    assert.ok(presetsJson.presets[p], `Missing preset in presets-v6.json: ${p}`);
+    assert.ok(presetsJson.presets[p], `Missing preset in presets-v7.json: ${p}`);
   }
-  console.log('PASS: presets-v6.json validation');
+  console.log('PASS: presets-v7.json validation');
 
   // 5. Reusable Agent Skill frontmatter & reference link check
   const skillPath = path.join(ROOT, 'skills', 'liquid-glass-kit', 'SKILL.md');
@@ -97,7 +114,7 @@ async function run() {
     fail('Private/local path leaks found:\n  ' + leaks.join('\n  '));
   }
   console.log('PASS: Zero private/local path leak scan');
-  console.log('\nALL SMOKE TESTS PASSED (liquid-glass-kit v6.0.0)');
+  console.log('\nALL SMOKE TESTS PASSED (liquid-glass-kit v7.0.0)');
 }
 
 run().catch((err) => fail(err.stack || String(err)));
