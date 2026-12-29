@@ -1,0 +1,151 @@
+{
+  "version": "8.0.0",
+  "resolution": "2720x1530",
+  "count": 24,
+  "plates": [
+    {
+      "id": "plate-01",
+      "file": "giverny_2k.jpg",
+      "theme": "monet",
+      "titleZh": "吉维尼睡莲晨雾"
+    },
+    {
+      "id": "plate-02",
+      "file": "rouen_2k.jpg",
+      "theme": "monet",
+      "titleZh": "鲁昂大教堂石灰岩晨曦"
+    },
+    {
+      "id": "plate-03",
+      "file": "etretat_2k.jpg",
+      "theme": "monet",
+      "titleZh": "埃特勒塔白垩悬崖海雾"
+    },
+    {
+      "id": "plate-04",
+      "file": "venice_2k.jpg",
+      "theme": "monet",
+      "titleZh": "威尼斯大运河暮光"
+    },
+    {
+      "id": "plate-05",
+      "file": "argenteuil_2k.jpg",
+      "theme": "monet",
+      "titleZh": "阿让特伊晴空塞纳河"
+    },
+    {
+      "id": "plate-06",
+      "file": "poplars_2k.jpg",
+      "theme": "monet",
+      "titleZh": "艾普特河秋杨倒影"
+    },
+    {
+      "id": "plate-07",
+      "file": "celadon_2k.jpg",
+      "theme": "song-wabi",
+      "titleZh": "宋代汝窑天青冰裂纹"
+    },
+    {
+      "id": "plate-08",
+      "file": "sumi_2k.jpg",
+      "theme": "song-wabi",
+      "titleZh": "徽墨生宣晕染微距"
+    },
+    {
+      "id": "plate-09",
+      "file": "alabaster_2k.jpg",
+      "theme": "song-wabi",
+      "titleZh": "宋代定窑月白玉光瓷"
+    },
+    {
+      "id": "plate-10",
+      "file": "kintsugi_2k.jpg",
+      "theme": "song-wabi",
+      "titleZh": "金缮黑漆细金微距"
+    },
+    {
+      "id": "plate-11",
+      "file": "bamboo-shadow_2k.jpg",
+      "theme": "song-wabi",
+      "titleZh": "竹影白墙日照极简建筑"
+    },
+    {
+      "id": "plate-12",
+      "file": "moss-courtyard_2k.jpg",
+      "theme": "song-wabi",
+      "titleZh": "雨后青苔庭院石阶"
+    },
+    {
+      "id": "plate-13",
+      "file": "vermeer_2k.jpg",
+      "theme": "classical",
+      "titleZh": "维米尔北窗明暗法静室"
+    },
+    {
+      "id": "plate-14",
+      "file": "hammershoi_2k.jpg",
+      "theme": "classical",
+      "titleZh": "哈默肖伊北欧冷灰静室"
+    },
+    {
+      "id": "plate-15",
+      "file": "travertine_2k.jpg",
+      "theme": "classical",
+      "titleZh": "罗马洞石建筑光廊"
+    },
+    {
+      "id": "plate-16",
+      "file": "turner-mist_2k.jpg",
+      "theme": "classical",
+      "titleZh": "透纳银白海雾"
+    },
+    {
+      "id": "plate-17",
+      "file": "verdigris_2k.jpg",
+      "theme": "classical",
+      "titleZh": "氧化青铜包浆建筑微距"
+    },
+    {
+      "id": "plate-18",
+      "file": "concrete-light_2k.jpg",
+      "theme": "classical",
+      "titleZh": "瑞士极简清水混凝土光影"
+    },
+    {
+      "id": "plate-19",
+      "file": "leica-graphite_2k.jpg",
+      "theme": "studio",
+      "titleZh": "徕卡阳极石墨镜头光圈"
+    },
+    {
+      "id": "plate-20",
+      "file": "champagne-ti_2k.jpg",
+      "theme": "studio",
+      "titleZh": "香槟拉丝钛金属微光"
+    },
+    {
+      "id": "plate-21",
+      "file": "fjord-frost_2k.jpg",
+      "theme": "studio",
+      "titleZh": "挪威峡湾黎明静水"
+    },
+    {
+      "id": "plate-22",
+      "file": "glacial-crystal_2k.jpg",
+      "theme": "studio",
+      "titleZh": "冰川光学晶体切面微距"
+    },
+    {
+      "id": "plate-23",
+      "file": "darkroom-amber_2k.jpg",
+      "theme": "studio",
+      "titleZh": "暗房红琥珀微光"
+    },
+    {
+      "id": "plate-24",
+      "file": "cinema-bokeh_2k.jpg",
+      "theme": "studio",
+      "titleZh": "电影极简柔和光斑舞台"
+    }
+  ]
+}

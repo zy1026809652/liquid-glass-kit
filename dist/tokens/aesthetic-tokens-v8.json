@@ -1,0 +1,889 @@
+{
+  "version": "8.0.0",
+  "constants": {
+    "APPLE_SMOOTHING": 0.528665,
+    "NEUTRAL_BIAS": 0.5019607843137255,
+    "IOR_OFFSETS": [
+      -0.04,
+      0.0,
+      0.08
+    ],
+    "KAWASE_13_TAP_STATIC": true,
+    "MAX_DISPLACEMENT_PX": 2048,
+    "MAX_REFRACTING_DESKTOP": 12,
+    "MAX_REFRACTING_ANDROID": 4,
+    "OPTICAL_VIEWPORT_AREA_CAP": 0.15,
+    "LRU_CACHE_LIMIT": 64,
+    "DEFAULT_DAMPING_RATIO": 0.84,
+    "EXIT_SPEED_MULTIPLIER": 0.75,
+    "OLED_DARK_MIN_L": 0.14
+  },
+  "palettes": {
+    "giverny": {
+      "lineage": "monet",
+      "nameZh": "吉维尼睡莲",
+      "maxChromaOKLCH": 0.13,
+      "light": {
+        "surface": "#eef4f1",
+        "ink": "#182b26",
+        "accent": "#3d6b5e",
+        "contrastRatio": 13.34
+      },
+      "dark": {
+        "surface": "#1d2624",
+        "ink": "#e8f1ee",
+        "accent": "#7fb3a3",
+        "oledSafeL": true,
+        "contrastRatio": 13.47
+      }
+    },
+    "rouen": {
+      "lineage": "monet",
+      "nameZh": "鲁昂大教堂晨曦",
+      "maxChromaOKLCH": 0.12,
+      "light": {
+        "surface": "#f4efe8",
+        "ink": "#2b241d",
+        "accent": "#7c6551",
+        "contrastRatio": 13.37
+      },
+      "dark": {
+        "surface": "#24211e",
+        "ink": "#f1ebe3",
+        "accent": "#bfa38a",
+        "oledSafeL": true,
+        "contrastRatio": 13.52
+      }
+    },
+    "etretat": {
+      "lineage": "monet",
+      "nameZh": "埃特勒塔雾海",
+      "maxChromaOKLCH": 0.12,
+      "light": {
+        "surface": "#edf2f5",
+        "ink": "#1c2831",
+        "accent": "#4b697d",
+        "contrastRatio": 13.33
+      },
+      "dark": {
+        "surface": "#1e2429",
+        "ink": "#e7eef2",
+        "accent": "#88a9bf",
+        "oledSafeL": true,
+        "contrastRatio": 13.37
+      }
+    },
+    "venice": {
+      "lineage": "monet",
+      "nameZh": "威尼斯运河黄昏",
+      "maxChromaOKLCH": 0.14,
+      "light": {
+        "surface": "#eef2f0",
+        "ink": "#1b2928",
+        "accent": "#3b6b68",
+        "contrastRatio": 13.33
+      },
+      "dark": {
+        "surface": "#1f2526",
+        "ink": "#eaf0ee",
+        "accent": "#84b5b0",
+        "oledSafeL": true,
+        "contrastRatio": 13.47
+      }
+    },
+    "argenteuil": {
+      "lineage": "monet",
+      "nameZh": "阿让特伊晴空帆影",
+      "maxChromaOKLCH": 0.13,
+      "light": {
+        "surface": "#edf3f7",
+        "ink": "#1a2733",
+        "accent": "#3e6485",
+        "contrastRatio": 13.58
+      },
+      "dark": {
+        "surface": "#1d232a",
+        "ink": "#e8eff5",
+        "accent": "#7ea8cc",
+        "oledSafeL": true,
+        "contrastRatio": 13.65
+      }
+    },
+    "poppies": {
+      "lineage": "monet",
+      "nameZh": "维特伊克制朱砂",
+      "maxChromaOKLCH": 0.14,
+      "light": {
+        "surface": "#f5efec",
+        "ink": "#2e1e1a",
+        "accent": "#8f4a3c",
+        "contrastRatio": 14.0
+      },
+      "dark": {
+        "surface": "#261f1d",
+        "ink": "#f2eae6",
+        "accent": "#c98577",
+        "oledSafeL": true,
+        "contrastRatio": 13.65
+      }
+    },
+    "poplars": {
+      "lineage": "monet",
+      "nameZh": "艾普特河秋杨",
+      "maxChromaOKLCH": 0.13,
+      "light": {
+        "surface": "#f3f0e6",
+        "ink": "#2b2619",
+        "accent": "#7a6838",
+        "contrastRatio": 13.21
+      },
+      "dark": {
+        "surface": "#24221c",
+        "ink": "#f0ece1",
+        "accent": "#bfa96b",
+        "oledSafeL": true,
+        "contrastRatio": 13.47
+      }
+    },
+    "morandi-sage": {
+      "lineage": "morandi",
+      "nameZh": "莫兰迪鼠尾草灰绿",
+      "maxChromaOKLCH": 0.08,
+      "light": {
+        "surface": "#eff1ee",
+        "ink": "#232924",
+        "accent": "#5c695e",
+        "contrastRatio": 13.07
+      },
+      "dark": {
+        "surface": "#222523",
+        "ink": "#e8ebe7",
+        "accent": "#95a397",
+        "oledSafeL": true,
+        "contrastRatio": 12.87
+      }
+    },
+    "morandi-clay": {
+      "lineage": "morandi",
+      "nameZh": "莫兰迪陶土粉褐",
+      "maxChromaOKLCH": 0.08,
+      "light": {
+        "surface": "#f2eeec",
+        "ink": "#2c2320",
+        "accent": "#7d645c",
+        "contrastRatio": 13.31
+      },
+      "dark": {
+        "surface": "#262221",
+        "ink": "#ede8e6",
+        "accent": "#b39991",
+        "oledSafeL": true,
+        "contrastRatio": 12.97
+      }
+    },
+    "morandi-oat": {
+      "lineage": "morandi",
+      "nameZh": "莫兰迪燕麦亚麻",
+      "maxChromaOKLCH": 0.07,
+      "light": {
+        "surface": "#f3f1ec",
+        "ink": "#2a2722",
+        "accent": "#756d5e",
+        "contrastRatio": 13.18
+      },
+      "dark": {
+        "surface": "#252420",
+        "ink": "#eeece6",
+        "accent": "#aba291",
+        "oledSafeL": true,
+        "contrastRatio": 13.15
+      }
+    },
+    "morandi-slate": {
+      "lineage": "morandi",
+      "nameZh": "莫兰迪鸽羽灰蓝",
+      "maxChromaOKLCH": 0.08,
+      "light": {
+        "surface": "#eef0f2",
+        "ink": "#22272c",
+        "accent": "#586673",
+        "contrastRatio": 13.18
+      },
+      "dark": {
+        "surface": "#212428",
+        "ink": "#e8ebee",
+        "accent": "#909fae",
+        "oledSafeL": true,
+        "contrastRatio": 13.02
+      }
+    },
+    "vermeer": {
+      "lineage": "classical",
+      "nameZh": "维米尔北窗青金石",
+      "maxChromaOKLCH": 0.13,
+      "light": {
+        "surface": "#edf0f5",
+        "ink": "#192230",
+        "accent": "#34507a",
+        "contrastRatio": 14.0
+      },
+      "dark": {
+        "surface": "#1c212b",
+        "ink": "#e9edf3",
+        "accent": "#7d9bc7",
+        "oledSafeL": true,
+        "contrastRatio": 13.73
+      }
+    },
+    "turner-mist": {
+      "lineage": "classical",
+      "nameZh": "透纳银白雾海",
+      "maxChromaOKLCH": 0.09,
+      "light": {
+        "surface": "#f1f2f3",
+        "ink": "#232629",
+        "accent": "#5c656e",
+        "contrastRatio": 13.57
+      },
+      "dark": {
+        "surface": "#222426",
+        "ink": "#eceeef",
+        "accent": "#99a3ad",
+        "oledSafeL": true,
+        "contrastRatio": 13.38
+      }
+    },
+    "hammershoi": {
+      "lineage": "classical",
+      "nameZh": "哈默肖伊丹麦静室灰",
+      "maxChromaOKLCH": 0.06,
+      "light": {
+        "surface": "#f0f0ee",
+        "ink": "#252523",
+        "accent": "#61615c",
+        "contrastRatio": 13.46
+      },
+      "dark": {
+        "surface": "#232322",
+        "ink": "#ebebea",
+        "accent": "#9e9e98",
+        "oledSafeL": true,
+        "contrastRatio": 13.19
+      }
+    },
+    "celadon": {
+      "lineage": "song-wabi",
+      "nameZh": "汝窑天青",
+      "maxChromaOKLCH": 0.09,
+      "light": {
+        "surface": "#edf3f2",
+        "ink": "#1d2b2a",
+        "accent": "#4e706e",
+        "contrastRatio": 13.07
+      },
+      "dark": {
+        "surface": "#1e2525",
+        "ink": "#e7efef",
+        "accent": "#89adaa",
+        "oledSafeL": true,
+        "contrastRatio": 13.36
+      }
+    },
+    "sumi": {
+      "lineage": "song-wabi",
+      "nameZh": "徽墨宣纸",
+      "maxChromaOKLCH": 0.05,
+      "light": {
+        "surface": "#f2f1ed",
+        "ink": "#1f1f1d",
+        "accent": "#52524d",
+        "contrastRatio": 14.61
+      },
+      "dark": {
+        "surface": "#20201e",
+        "ink": "#ecebe6",
+        "accent": "#9c9b94",
+        "oledSafeL": true,
+        "contrastRatio": 13.67
+      }
+    },
+    "alabaster": {
+      "lineage": "song-wabi",
+      "nameZh": "定窑月白",
+      "maxChromaOKLCH": 0.06,
+      "light": {
+        "surface": "#f5f4f0",
+        "ink": "#262521",
+        "accent": "#6e6b62",
+        "contrastRatio": 13.94
+      },
+      "dark": {
+        "surface": "#242320",
+        "ink": "#f0efe9",
+        "accent": "#a8a599",
+        "oledSafeL": true,
+        "contrastRatio": 13.64
+      }
+    },
+    "kintsugi": {
+      "lineage": "song-wabi",
+      "nameZh": "金缮幽玄",
+      "maxChromaOKLCH": 0.1,
+      "light": {
+        "surface": "#f2efe9",
+        "ink": "#29231a",
+        "accent": "#7d6435",
+        "contrastRatio": 13.56
+      },
+      "dark": {
+        "surface": "#22201c",
+        "ink": "#efeae1",
+        "accent": "#bfa369",
+        "oledSafeL": true,
+        "contrastRatio": 13.57
+      }
+    },
+    "fluent": {
+      "lineage": "architectural",
+      "nameZh": "温润云母",
+      "maxChromaOKLCH": 0.08,
+      "light": {
+        "surface": "#eff2f6",
+        "ink": "#1e252e",
+        "accent": "#466282",
+        "contrastRatio": 13.76
+      },
+      "dark": {
+        "surface": "#1f2329",
+        "ink": "#e9edf2",
+        "accent": "#84a1c2",
+        "oledSafeL": true,
+        "contrastRatio": 13.42
+      }
+    },
+    "travertine": {
+      "lineage": "architectural",
+      "nameZh": "罗马洞石",
+      "maxChromaOKLCH": 0.08,
+      "light": {
+        "surface": "#f3f0ea",
+        "ink": "#2a251f",
+        "accent": "#786958",
+        "contrastRatio": 13.35
+      },
+      "dark": {
+        "surface": "#25221e",
+        "ink": "#eeebe4",
+        "accent": "#b0a08d",
+        "oledSafeL": true,
+        "contrastRatio": 13.3
+      }
+    },
+    "graphite": {
+      "lineage": "architectural",
+      "nameZh": "阳极石墨",
+      "maxChromaOKLCH": 0.05,
+      "light": {
+        "surface": "#eff0f2",
+        "ink": "#1e2024",
+        "accent": "#525863",
+        "contrastRatio": 14.31
+      },
+      "dark": {
+        "surface": "#1e2024",
+        "ink": "#eaecf0",
+        "accent": "#949ba8",
+        "oledSafeL": true,
+        "contrastRatio": 13.79
+      }
+    },
+    "verdigris": {
+      "lineage": "architectural",
+      "nameZh": "青铜包浆绿",
+      "maxChromaOKLCH": 0.1,
+      "light": {
+        "surface": "#ecf3f1",
+        "ink": "#1a2b27",
+        "accent": "#3f7065",
+        "contrastRatio": 13.15
+      },
+      "dark": {
+        "surface": "#1d2624",
+        "ink": "#e6efed",
+        "accent": "#7eb0a5",
+        "oledSafeL": true,
+        "contrastRatio": 13.24
+      }
+    },
+    "champagne": {
+      "lineage": "architectural",
+      "nameZh": "拉丝香槟钛",
+      "maxChromaOKLCH": 0.08,
+      "light": {
+        "surface": "#f4f1eb",
+        "ink": "#2b261e",
+        "accent": "#7a6c56",
+        "contrastRatio": 13.32
+      },
+      "dark": {
+        "surface": "#25221d",
+        "ink": "#efeae3",
+        "accent": "#b5a58d",
+        "oledSafeL": true,
+        "contrastRatio": 13.24
+      }
+    },
+    "fjord": {
+      "lineage": "nordic-classic",
+      "nameZh": "挪威峡湾松青",
+      "maxChromaOKLCH": 0.11,
+      "light": {
+        "surface": "#ecf2f3",
+        "ink": "#1a292b",
+        "accent": "#3d696e",
+        "contrastRatio": 13.3
+      },
+      "dark": {
+        "surface": "#1d2526",
+        "ink": "#e6eeef",
+        "accent": "#7ea9ad",
+        "oledSafeL": true,
+        "contrastRatio": 13.27
+      }
+    },
+    "glacial": {
+      "lineage": "nordic-classic",
+      "nameZh": "冰川晨雾",
+      "maxChromaOKLCH": 0.1,
+      "light": {
+        "surface": "#edf3f6",
+        "ink": "#1a2730",
+        "accent": "#426a82",
+        "contrastRatio": 13.62
+      },
+      "dark": {
+        "surface": "#1d2429",
+        "ink": "#e7eff4",
+        "accent": "#82abc4",
+        "oledSafeL": true,
+        "contrastRatio": 13.5
+      }
+    },
+    "twilight": {
+      "lineage": "nordic-classic",
+      "nameZh": "暮色紫罗兰",
+      "maxChromaOKLCH": 0.12,
+      "light": {
+        "surface": "#f0eef5",
+        "ink": "#241e30",
+        "accent": "#5d4d7d",
+        "contrastRatio": 14.0
+      },
+      "dark": {
+        "surface": "#211e29",
+        "ink": "#eceaf2",
+        "accent": "#9e8ec2",
+        "oledSafeL": true,
+        "contrastRatio": 13.74
+      }
+    },
+    "botanical": {
+      "lineage": "nordic-classic",
+      "nameZh": "睡莲绿",
+      "maxChromaOKLCH": 0.11,
+      "light": {
+        "surface": "#eef3ee",
+        "ink": "#1d2b1f",
+        "accent": "#476e4d",
+        "contrastRatio": 13.18
+      },
+      "dark": {
+        "surface": "#1e251f",
+        "ink": "#e8efe8",
+        "accent": "#85ad8b",
+        "oledSafeL": true,
+        "contrastRatio": 13.39
+      }
+    },
+    "amber": {
+      "lineage": "nordic-classic",
+      "nameZh": "琥珀温釉",
+      "maxChromaOKLCH": 0.12,
+      "light": {
+        "surface": "#f5f0e8",
+        "ink": "#2e2318",
+        "accent": "#855e34",
+        "contrastRatio": 13.51
+      },
+      "dark": {
+        "surface": "#26211c",
+        "ink": "#f1ebe2",
+        "accent": "#c49b6c",
+        "oledSafeL": true,
+        "contrastRatio": 13.46
+      }
+    },
+    "sakura": {
+      "lineage": "nordic-classic",
+      "nameZh": "吉维尼樱雾",
+      "maxChromaOKLCH": 0.11,
+      "light": {
+        "surface": "#f5eff1",
+        "ink": "#2e1f24",
+        "accent": "#855263",
+        "contrastRatio": 13.83
+      },
+      "dark": {
+        "surface": "#261f22",
+        "ink": "#f1e9ec",
+        "accent": "#c28c9e",
+        "oledSafeL": true,
+        "contrastRatio": 13.53
+      }
+    },
+    "obsidian": {
+      "lineage": "nordic-classic",
+      "nameZh": "黑曜墨玉",
+      "maxChromaOKLCH": 0.05,
+      "light": {
+        "surface": "#eef0f2",
+        "ink": "#1b1e22",
+        "accent": "#4c545e",
+        "contrastRatio": 14.64
+      },
+      "dark": {
+        "surface": "#1c1f24",
+        "ink": "#e8ebef",
+        "accent": "#8d96a3",
+        "oledSafeL": true,
+        "contrastRatio": 13.82
+      }
+    }
+  },
+  "presets": {
+    "pill": {
+      "materialTier": "optical",
+      "priority": "P1",
+      "blur": 12,
+      "strength": 0.45,
+      "dispersion": 0.02,
+      "profile": "circle",
+      "radius": 999
+    },
+    "clear": {
+      "materialTier": "optical",
+      "priority": "P2",
+      "blur": 6,
+      "strength": 0.55,
+      "dispersion": 0.025,
+      "profile": "erf",
+      "radius": 20
+    },
+    "prism": {
+      "materialTier": "optical",
+      "priority": "P0",
+      "blur": 8,
+      "strength": 0.72,
+      "dispersion": 0.08,
+      "profile": "circle",
+      "radius": 22
+    },
+    "lens": {
+      "materialTier": "optical",
+      "priority": "P0",
+      "blur": 4,
+      "strength": 0.8,
+      "dispersion": 0.06,
+      "profile": "circle",
+      "radius": 999
+    },
+    "loupe": {
+      "materialTier": "optical",
+      "priority": "P0",
+      "blur": 2,
+      "strength": 0.88,
+      "dispersion": 0.05,
+      "profile": "circle",
+      "radius": 999
+    },
+    "fab": {
+      "materialTier": "optical",
+      "priority": "P1",
+      "blur": 14,
+      "strength": 0.5,
+      "dispersion": 0.02,
+      "profile": "circle",
+      "radius": 999
+    },
+    "toggle": {
+      "materialTier": "optical",
+      "priority": "P1",
+      "blur": 6,
+      "strength": 0.52,
+      "dispersion": 0.02,
+      "profile": "circle",
+      "radius": 999
+    },
+    "slider": {
+      "materialTier": "optical",
+      "priority": "P1",
+      "blur": 6,
+      "strength": 0.5,
+      "dispersion": 0.02,
+      "profile": "circle",
+      "radius": 999
+    },
+    "segmented": {
+      "materialTier": "optical",
+      "priority": "P1",
+      "blur": 10,
+      "strength": 0.42,
+      "dispersion": 0.018,
+      "profile": "erf",
+      "radius": 14
+    },
+    "badge": {
+      "materialTier": "optical",
+      "priority": "P2",
+      "blur": 10,
+      "strength": 0.35,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 999
+    },
+    "tooltip": {
+      "materialTier": "optical",
+      "priority": "P2",
+      "blur": 12,
+      "strength": 0.32,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 10
+    },
+    "navbar": {
+      "materialTier": "frosted",
+      "priority": "P1",
+      "blur": 20,
+      "strength": 0.28,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 18
+    },
+    "tabdock": {
+      "materialTier": "frosted",
+      "priority": "P1",
+      "blur": 22,
+      "strength": 0.3,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 26
+    },
+    "dock": {
+      "materialTier": "frosted",
+      "priority": "P1",
+      "blur": 22,
+      "strength": 0.3,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 24
+    },
+    "regular": {
+      "materialTier": "frosted",
+      "priority": "P2",
+      "blur": 20,
+      "strength": 0.28,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 18
+    },
+    "music": {
+      "materialTier": "frosted",
+      "priority": "P1",
+      "blur": 24,
+      "strength": 0.32,
+      "dispersion": 0.018,
+      "profile": "erf",
+      "radius": 24
+    },
+    "notification": {
+      "materialTier": "frosted",
+      "priority": "P2",
+      "blur": 20,
+      "strength": 0.26,
+      "dispersion": 0.012,
+      "profile": "erf",
+      "radius": 18
+    },
+    "sheet": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 28,
+      "strength": 0.24,
+      "dispersion": 0.012,
+      "profile": "erf",
+      "radius": 28
+    },
+    "popover": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 22,
+      "strength": 0.28,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 18
+    },
+    "search": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 18,
+      "strength": 0.26,
+      "dispersion": 0.012,
+      "profile": "erf",
+      "radius": 999
+    },
+    "command": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 26,
+      "strength": 0.22,
+      "dispersion": 0.01,
+      "profile": "erf",
+      "radius": 20
+    },
+    "modal": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 30,
+      "strength": 0.2,
+      "dispersion": 0.01,
+      "profile": "erf",
+      "radius": 24
+    },
+    "drawer": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 26,
+      "strength": 0.22,
+      "dispersion": 0.01,
+      "profile": "erf",
+      "radius": 20
+    },
+    "chatbar": {
+      "materialTier": "frosted",
+      "priority": "P1",
+      "blur": 22,
+      "strength": 0.24,
+      "dispersion": 0.012,
+      "profile": "erf",
+      "radius": 24
+    },
+    "banner": {
+      "materialTier": "frosted",
+      "priority": "P2",
+      "blur": 18,
+      "strength": 0.22,
+      "dispersion": 0.01,
+      "profile": "erf",
+      "radius": 16
+    },
+    "window": {
+      "materialTier": "frosted",
+      "priority": "P1",
+      "blur": 26,
+      "strength": 0.24,
+      "dispersion": 0.012,
+      "profile": "erf",
+      "radius": 20
+    },
+    "lower-third": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 18,
+      "strength": 0.28,
+      "dispersion": 0.015,
+      "profile": "erf",
+      "radius": 16
+    },
+    "title-card": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 20,
+      "strength": 0.34,
+      "dispersion": 0.02,
+      "profile": "erf",
+      "radius": 24
+    },
+    "kinetic-badge": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 14,
+      "strength": 0.36,
+      "dispersion": 0.02,
+      "profile": "circle",
+      "radius": 999
+    },
+    "glass-wipe": {
+      "materialTier": "frosted",
+      "priority": "P0",
+      "blur": 16,
+      "strength": 0.4,
+      "dispersion": 0.022,
+      "profile": "erf",
+      "radius": 0
+    },
+    "mica": {
+      "materialTier": "mica",
+      "priority": "P2",
+      "blur": 36,
+      "strength": 0.1,
+      "dispersion": 0.005,
+      "profile": "erf",
+      "radius": 18
+    },
+    "sidebar": {
+      "materialTier": "mica",
+      "priority": "P1",
+      "blur": 32,
+      "strength": 0.14,
+      "dispersion": 0.008,
+      "profile": "erf",
+      "radius": 16
+    },
+    "card": {
+      "materialTier": "mica",
+      "priority": "P2",
+      "blur": 28,
+      "strength": 0.16,
+      "dispersion": 0.008,
+      "profile": "erf",
+      "radius": 20
+    },
+    "tile": {
+      "materialTier": "mica",
+      "priority": "P2",
+      "blur": 26,
+      "strength": 0.16,
+      "dispersion": 0.008,
+      "profile": "erf",
+      "radius": 16
+    },
+    "input": {
+      "materialTier": "mica",
+      "priority": "P2",
+      "blur": 16,
+      "strength": 0.1,
+      "dispersion": 0.005,
+      "profile": "erf",
+      "radius": 12
+    },
+    "tablehead": {
+      "materialTier": "mica",
+      "priority": "P2",
+      "blur": 20,
+      "strength": 0.08,
+      "dispersion": 0.004,
+      "profile": "erf",
+      "radius": 0
+    }
+  }
+}

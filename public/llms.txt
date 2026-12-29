@@ -1,0 +1,12 @@
+# liquid-glass-kit v8.0.0
+> Single-kernel, zero-dependency Liquid Glass UI, 656 procedural assets, 24 2K plates, deterministic cinema engine, and 4-platform native shaders.
+
+## Routes
+- windows-local: dist/liquid-glass-kit-local.bundle.{js,css} | dist/windows/LiquidGlassV8.hlsl
+- windows-chromium: dist/liquid-glass-{kit,components,desktop,motion,assets}.js + dist/liquid-glass-suites.css
+- android-app: dist/android/LiquidGlassV8.{agsl,kt} | dist/flutter/liquid_glass_v8.{frag,dart}
+- android-chrome: dist/liquid-glass-{kit,components}.js (auto maxRefracting=4, 100svh, visualViewport)
+- cinema: dist/liquid-glass-cinema.js (virtualClock seek(t), 180-deg shutter, BPM anticipation)
+
+## Shared Tokens
+- dist/tokens/aesthetic-tokens-v8.json (30 master palettes / 60 WCAG AA pairs, 36 presets)
